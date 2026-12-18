@@ -32,4 +32,3 @@ Nothing changes in the game until you press **Save to game**.
 
 ![Guide](screenshot-guide.png)
 
-<sub>The screenshots use sample mods and a sample account.</sub>
