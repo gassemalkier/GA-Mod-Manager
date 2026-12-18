@@ -4,6 +4,10 @@
 
 ![My mods](screenshot-my-mods.png)
 
+> [!CAUTION]
+> # 🔴 NEW USERS: OPEN THE "GUIDE" TAB FIRST
+> In the manager, click **Guide** in the left bar. It checks your setup and shows every step.
+
 ## Download
 
 Go to [Releases](../../releases/latest), download `GA_Mod_Manager_v1.0_Setup.exe` and run it. No administrator rights needed. Windows may warn you, because the file is not code-signed.
