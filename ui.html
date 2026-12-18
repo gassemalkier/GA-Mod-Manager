@@ -175,6 +175,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:#fff}bu
 .row{grid-template-columns:16px 30px 40px minmax(170px,1.5fr) 118px minmax(0,1.6fr) 176px;gap:10px;min-height:42px}
 .row .name{display:flex;align-items:center;gap:8px;min-width:0}.row .name small{margin:0;white-space:nowrap}
 .row .name .upd{margin:0;padding:1px 8px;font-size:11.5px;flex:none}
+.row .name .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row .name small{flex:none}
 .row .cat .chip{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-weight:500;background:#f1eee7;color:#6b665a}
 .row .moves{display:flex;justify-content:flex-end;align-items:center;gap:5px;width:176px}
 .say:empty::before{display:none}.say.offsay{color:#a39e92}.say.offsay::before{display:none}
@@ -192,6 +193,9 @@ button.primary{background:var(--accent);border-color:var(--accent);color:#fff}bu
 .sidetools{display:flex;gap:6px;margin-bottom:6px}.sidetools button{flex:1;padding:6px 4px;font-size:12.5px}
 @media (max-width:1280px){.side-play .lbl,.sidetools .lbl,#head .lbl{display:none}.sidetools{flex-direction:column}.acct{justify-content:center;padding:6px}#head .sbtn{justify-content:center;padding:8px 4px}}
 
+/* short windows (laptops): keep the account and Refresh buttons in view */
+@media (max-height:900px){header{padding-top:10px;padding-bottom:8px}.grp{margin-top:7px}.tab{padding-top:5px;padding-bottom:5px}#savebar{margin:8px 0 2px;padding:8px 9px}#savebar ul{max-height:62px;margin:4px 0 6px}.side-play{margin-bottom:2px}#head{margin:6px 0 4px;gap:4px}.sidetools{margin-bottom:4px}}
+@media (max-height:740px){#savebar ul{display:none}.grp{display:none}.tab{padding-top:4px;padding-bottom:4px}}
 /* ---------- v17: updates page ---------- */
 .uhead{display:flex;gap:16px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:14px}
 .uhead h2{margin:0 0 4px;font-size:19px}.uhead p{margin:0;color:var(--soft);max-width:560px}.uhead .acts{display:flex;gap:8px;flex:none}
@@ -211,7 +215,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:#fff}bu
 .ghero{display:flex;gap:18px;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#fffaf0,#f3ecdc);border:1px solid var(--line);border-radius:16px;padding:20px 24px;margin-bottom:16px}
 .ghero h2{margin:0 0 6px;font-size:22px}.ghero p{margin:0;color:#4d4a43;max-width:600px;line-height:1.5}
 .gring{flex:none;width:76px;height:76px;border-radius:50%;background:conic-gradient(var(--green) calc(var(--p)*1%),#e6dfce 0);display:grid;place-items:center;position:relative}
-.gring::before{content:"";position:absolute;inset:7px;border-radius:50%;background:#fffaf0}.gring b,.gring small{position:relative;line-height:1.1;text-align:center}.gring b{font-size:17px;margin-top:8px}.gring small{color:var(--soft);font-size:10.5px;margin-top:-26px;display:block}
+.gring::before{content:"";position:absolute;inset:7px;border-radius:50%;background:#fffaf0}.gring b,.gring small{position:relative;line-height:1.1;text-align:center}.gring b{font-size:17px;margin:0}.gring small{color:var(--soft);font-size:10.5px;margin:0;display:block}
 .gring{align-content:center;grid-template-rows:auto auto;row-gap:0}
 .gdot{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:var(--amber-soft);color:var(--amber)}.gdot.ok{background:var(--green-soft);color:var(--green)}.gdot.opt{background:#efece5;color:#8a8579}
 .gstep{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
@@ -228,7 +232,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:#fff}bu
 </head>
 <body>
 <header><div class="brand"><svg class="logo" viewBox="14 60 372 290" aria-hidden="true"><circle cx="200" cy="200" r="118" fill="#1e1d1b"/><g transform="translate(200 206) rotate(-22)" fill="none"><path d="M -178 0 A 178 40 0 0 0 178 0" stroke="#f2eee5" stroke-width="40"/><path d="M -118 -30 C -150 -22 -178 -12 -178 0 A 178 40 0 0 0 178 0 C 178 -12 150 -22 118 -30" stroke="#1e1d1b" stroke-width="17"/></g></svg><div><b><em>GA</em> Mod Manager</b><small>v1.0 · for No Man's Sky</small></div></div>
-<button class="primary play side-play" data-act="play" title="Start No Man's Sky through Steam">▶<span class="lbl"> Play</span></button>
+<button class="primary play side-play" data-act="play" title="Start No Man's Sky">▶<span class="lbl"> Play</span></button>
 <nav id="tabs"></nav><div id="savebar" hidden></div><span class="grow"></span><div id="head"></div>
 <div class="sidetools"><button data-act="rescan" title="Look at the mods folder again">⟳<span class="lbl"> Refresh</span></button><button data-act="help" title="Help">?<span class="lbl"> Help</span></button></div>
 <button class="quit" data-act="quit" title="Close the manager">✕<span class="lbl"> Close app</span></button></header>
@@ -432,7 +436,7 @@ function rows(A){const keys=visible(A);if(!keys.length)return '<div class="empty
  const say=rel?(rel==='beats'?'The selected mod is used instead of this':'This is used instead of the selected mod'):t;
  return `<div class="row ${on[id]?'':'off'} ${sel===id?'sel':''} ${picked.size>1&&picked.has(id)?'picked':''} ${rel}" draggable="${!filtering()}" data-id="${esc(id)}">
  <span class="grip" title="Drag to move">${filtering()?'':'⠿'}</span><span class="pos">${p+1}</span><button class="switch ${on[id]?'on':''}" data-act="toggle" data-v="${esc(id)}" title="Switch ${on[id]?'off':'on'}" aria-label="Switch ${esc(m.folder)} ${on[id]?'off':'on'}"></button>
- <div class="name" title="${esc(m.folder)}">${esc(m.folder)}${m.version&&!m.folder.toLowerCase().includes(String(m.version).toLowerCase())?`<small>v${esc(m.version)}</small>`:''}${upd(id)?`<button class="upd" data-act="getupd" data-v="${esc(id)}" title="New version on Nexus. Press to get it.">⬆ ${esc(upd(id).version)}</button>`:''}</div>
+ <div class="name" title="${esc(m.folder)}"><span class="nm">${esc(m.folder)}</span>${m.version&&!m.folder.toLowerCase().includes(String(m.version).toLowerCase())?`<small>v${esc(m.version)}</small>`:''}${upd(id)?`<button class="upd" data-act="getupd" data-v="${esc(id)}" title="New version on Nexus. Press to get it.">⬆ ${esc(upd(id).version)}</button>`:''}</div>
  <div class="cat"><span class="chip">${esc(m.category)}</span></div>
  <div class="say ${rel?(rel==='beats'?'green':'red'):c} ${on[id]&&!allOff?'':'offsay'}" title="${esc(say)}">${esc(say)}</div>
  <div class="moves">${rowSocial(m)}${!filtering()&&F.beatenBy[id]?.size?`<button class="win" data-act="above" data-v="${esc(id)}" title="Put it above the mods that overwrite it (${esc(list([...F.beatenBy[id]].map(label)))}), so it wins">⇡ Win</button>`:''}<button data-act="up" data-v="${esc(id)}" title="Move up">▲</button><button data-act="down" data-v="${esc(id)}" title="Move down">▼</button></div></div>`}).join('')}

@@ -3,9 +3,9 @@
 <p align="center"><b>A light, easy mod manager for No Man's Sky on Windows.</b><br>
 Version 1.0 · Python included in the setup · Made with the help of <a href="https://claude.ai">Claude AI</a> by Anthropic</p>
 
-![The My mods page, with a mod's picture and details on the right](screenshot-my-mods.png)
+![The My mods page: mods in groups, coloured lines joining the mods that clash, and the details of the picked mod on the right](screenshot-my-mods.png)
 
-<sub>Mod picture: Nubilus by Somnati, from Nexus Mods. Mod pictures belong to their authors.</sub>
+<sub>Screenshots use sample mods and a sample account.</sub>
 
 ## Get it
 
@@ -30,6 +30,13 @@ The setup file is not code-signed, so Windows may show a warning before it runs.
 | **Guide** | A setup checklist that ticks itself, step-by-step help and keyboard shortcuts |
 
 The left bar also has the orange **updates** button (a clean page with only the mods that have a new version), your Nexus account, **Refresh**, **Help** and **▶ Play**.
+
+## A quick look
+
+| | |
+| --- | --- |
+| ![Clashes page](screenshot-clashes.png) **Clashes.** Pick the mod you want, or say you are happy. | ![Updates page](screenshot-updates.png) **Updates.** Only the mods that have a new version. |
+| ![Downloads page](screenshot-downloads.png) **Downloads.** Mods from Nexus arrive quietly, with Install and Delete next to them. | ![Guide page](screenshot-guide.png) **Guide.** A setup checklist that ticks itself, plus step-by-step help. |
 
 ## Click a mod, see everything
 
