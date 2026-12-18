@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>GA Mod Manager - new download</title><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20400%20400%22%3E%3Crect%20width%3D%22400%22%20height%3D%22400%22%20rx%3D%2256%22%20fill%3D%22%23f3eee3%22/%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22200%22%20r%3D%22118%22%20fill%3D%22%231e1d1b%22/%3E%3Cg%20transform%3D%22translate%28200%20206%29%20rotate%28-22%29%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M%20-178%200%20A%20178%2040%200%200%200%20178%200%22%20stroke%3D%22%23f3eee3%22%20stroke-width%3D%2254%22/%3E%3Cpath%20d%3D%22M%20-118%20-30%20C%20-150%20-22%20-178%20-12%20-178%200%20A%20178%2040%200%200%200%20178%200%20C%20178%20-12%20150%20-22%20118%20-30%22%20stroke%3D%22%231e1d1b%22%20stroke-width%3D%2224%22/%3E%3C/g%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}html,body{margin:0}
+body{font:13.5px/1.4 "Segoe UI",system-ui,sans-serif;background:#faf8f4;color:#1b2333;color-scheme:light}
+header{background:#1e1d1b;color:#fff;padding:9px 16px;font-weight:700}
+main{padding:14px 16px}
+.g{display:grid;grid-template-columns:84px minmax(0,1fr) 120px;gap:9px 12px;align-items:center}
+label{color:#636d80;text-align:right}
+input,select,textarea{font:inherit;width:100%;border:1px solid #e0d9ca;border-radius:6px;padding:5px 8px;background:#fff;color:#1b2333}
+input[readonly]{background:#f2eee5}textarea{height:46px;resize:none}
+.side{grid-column:3;grid-row:1/span 4;text-align:center;color:#636d80}.side img{width:120px;height:70px;object-fit:cover;border-radius:6px}
+.big{font-size:30px}
+.wide{grid-column:2}
+.acts{display:flex;justify-content:center;gap:12px;margin-top:15px;flex-wrap:wrap}
+button{font:inherit;min-width:128px;border:1px solid #e0d9ca;background:#fff;border-radius:7px;padding:7px 12px;cursor:pointer}
+button.p{background:#1e1d1b;border-color:#1e1d1b;color:#fff;font-weight:600}button:disabled{opacity:.45}
+.bar{height:9px;background:#e1e4ee;border-radius:5px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:#1e1d1b}
+.msg{margin-top:10px;text-align:center;font-weight:600;overflow-wrap:anywhere}.red{color:#b8302a}.green{color:#16744a}
+.pk{display:block;margin:3px 0}.pk input{width:auto;margin-right:6px}
+</style></head><body>
+<header id="title">New mod download</header><main id="m">Loading…</main>
+<script>
+try{resizeTo(760,540)}catch(e){}
+const TOKEN=location.hash.slice(1),JOB=new URLSearchParams(location.search).get('job');
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function call(a,b){const r=await fetch('/api/'+a,{method:'POST',headers:{'X-Token':TOKEN,'Content-Type':'application/json'},body:JSON.stringify(b||{})});const j=await r.json();if(!r.ok)throw new Error(j.error||'Error');return j}
+const size=b=>!b?'…':b>1048576?(b/1048576).toFixed(2)+' MB':(b/1024).toFixed(2)+' KB';
+let S=null,shown='',working=false,problem='',question=null,pick=[];
+const val=()=>({category:$('#cat')?.value||'',note:$('#note')?.value||''});
+function draw(){
+ const j=S.job,k=[j.state,j.installed,j.name,j.size,j.total,!!question,problem,S.running].join('|');
+ if(j.state==='downloading'&&shown.startsWith('downloading')){const pc=j.total?Math.round(j.done*100/j.total):0;$('#pc').style.width=pc+'%';$('#pt').textContent=pc+'% · '+size(j.done)+' of '+size(j.total)+' · '+size(j.speed)+'/s';return}
+ if(k===shown)return;const keep=$('#cat')?val():null;shown=k;
+ const folder=j.source==='folder';
+ $('#title').textContent=j.installed?'Installed':j.state==='downloading'?'Downloading':folder?'New mod file downloaded':'New mod download';
+ const form=`<div class="g"><label>${folder?'File':'Page'}</label><input readonly value="${esc(folder?S.folder+'\\'+j.file.replace(/\//g,'\\'):'https://www.nexusmods.com/nomanssky/mods/'+j.mod)}">
+ <div class="side">${j.picture?`<img src="${esc(j.picture)}" alt="" referrerpolicy="no-referrer">`:'<div class="big">📦</div>'}<div>${size(j.total)}</div></div>
+ <label>Type</label><select id="cat"><option value="">Automatic</option>${S.categories.map(c=>`<option>${esc(c)}</option>`).join('')}</select>
+ <label>Save as</label><input readonly value="${esc(folder?j.file:(j.file?S.folder+'\\'+j.file:S.folder))}">
+ <label>Mod</label><input readonly value="${esc(j.name+(j.version?'  v'+j.version:''))}">
+ <label>My note</label><textarea id="note" class="wide" placeholder="Optional">${esc(j.note||'')}</textarea></div>`;
+ let body='';
+ if(j.source==='test')body='<div class="msg green">✓ It works (browser version of the window).</div><div class="acts"><button class="p" data-a="drop">Close</button></div>';
+ else if(j.installed)body=`<div class="msg green">✓ ${esc(j.installed)} is installed.</div><p style="text-align:center">Open the manager to set its place, then press “Save to game”.</p><div class="acts"><button class="p" data-a="close">Close</button></div>`;
+ else if(question?.choose)body=`<p><b>This download holds several folders.</b> Tick the ones you want.</p>${question.choose.map((c,i)=>`<label class="pk" style="text-align:left;color:inherit"><input type="checkbox" value="${i}">${esc(c.name)} <small>${esc(c.where)}</small></label>`).join('')}<div class="acts"><button class="p" data-a="picked">Install</button><button data-a="close">Cancel</button></div>`;
+ else if(question?.exists)body=`<p style="text-align:center"><b>${question.exists.map(esc).join(', ')}</b> is already installed. Replace it?<br>The old copy is kept under Undo.</p><div class="acts"><button class="p" data-a="replace">Replace</button><button data-a="close">Keep the old one</button></div>`;
+ else if(j.state==='downloading')body=`<b>${esc(j.name)}</b><div class="bar"><i id="pc" style="width:0"></i></div><div id="pt">Starting…</div><div class="acts"><button data-a="cancel">Cancel</button></div>`;
+ else if(j.state==='failed')body=`<b>${esc(j.name)}</b><div class="msg red">${esc(j.error)}</div><div class="acts">${j.mod&&!folder?'<button class="p" data-a="retry">Try again</button>':''}<button data-a="close">Close</button></div>`;
+ else if(j.state==='asking')body=form+`<div class="acts"><button data-a="later">Download Later</button><button class="p" data-a="start">Start Download</button><button data-a="drop">Cancel</button></div>`;
+ else body=form+`<div class="acts"><button data-a="later">Install Later</button><button class="p" data-a="install" ${S.running?'disabled':''}>${S.running?'Close the game first':'Install'}</button><button data-a="drop">Cancel</button></div>`;
+ $('#m').innerHTML=body+(problem?`<div class="msg red">${esc(problem)}</div>`:'');
+ if(keep&&$('#cat')){$('#cat').value=keep.category;$('#note').value=keep.note}
+}
+async function install(extra){
+ if(working)return;working=true;problem='';
+ try{const r=await call('pop-install',{job:JOB,...extra});question=r.installed?null:r;}catch(e){problem=e.message;question=null}
+ working=false;await tick()
+}
+let auto=false,chosen=null;
+async function tick(){
+ try{S=await call('pop-get',{job:JOB})}catch(e){$('#m').innerHTML=`<div class="msg red">${esc(e.message)}</div>`;return}
+ if(!S.job){window.close();$('#m').innerHTML='<div class="msg">You can close this window.</div>';return}
+ draw();
+ if(auto&&S.job.state==='ready'&&!S.job.installed&&!S.running&&!question&&!working){auto=false;await install(chosen||{})}
+}
+document.addEventListener('click',async e=>{const a=e.target.dataset?.a;if(!a)return;problem='';
+ try{
+  if(a==='close')return window.close();
+  if(a==='later'){await call('pop-later',{job:JOB,...val()});return window.close()}
+  if(a==='drop'){await call('nx-dismiss',{job:JOB});return window.close()}
+  if(a==='start'){chosen=val();await call('pop-start',{job:JOB,...chosen});auto=true}
+  if(a==='cancel'){auto=false;await call('nx-cancel',{job:JOB})}
+  if(a==='retry'){await call('pop-start',{job:JOB,...(chosen||{})});auto=true}
+  if(a==='install'){chosen=val();return install(chosen)}
+  if(a==='replace')return install({...chosen,replace:true,pick});
+  if(a==='picked'){pick=[...document.querySelectorAll('.pk input:checked')].map(x=>+x.value);if(!pick.length)return;question=null;return install({...chosen,pick})}
+ }catch(x){problem=x.message;shown=''}
+ await tick()});
+tick();setInterval(()=>{if(!working)tick()},900);
+</script></body></html>

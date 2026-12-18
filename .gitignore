@@ -1,0 +1,8 @@
+# Your own data, never upload
+data/
+reports/
+__pycache__/
+*.pyc
+*.out
+*.exe
+payload.zip

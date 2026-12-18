@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GA Mod Manager</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20400%20400%22%3E%3Crect%20width%3D%22400%22%20height%3D%22400%22%20rx%3D%2256%22%20fill%3D%22%23f3eee3%22/%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22200%22%20r%3D%22118%22%20fill%3D%22%231e1d1b%22/%3E%3Cg%20transform%3D%22translate%28200%20206%29%20rotate%28-22%29%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M%20-178%200%20A%20178%2040%200%200%200%20178%200%22%20stroke%3D%22%23f3eee3%22%20stroke-width%3D%2254%22/%3E%3Cpath%20d%3D%22M%20-118%20-30%20C%20-150%20-22%20-178%20-12%20-178%200%20A%20178%2040%200%200%200%20178%200%20C%20178%20-12%20150%20-22%20118%20-30%22%20stroke%3D%22%231e1d1b%22%20stroke-width%3D%2224%22/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{--bg:#f5f6f9;--card:#fff;--line:#e5e8ef;--text:#1b2333;--soft:#636d80;--accent:#3f51d6;--accent-soft:#ebeefd;--red:#b8302a;--red-soft:#fdebe9;--amber:#945300;--amber-soft:#fdf0d8;--green:#16744a;--green-soft:#e2f4ea}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:13.5px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);color-scheme:light;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:7px;padding:5px 11px;cursor:pointer}
+button:hover{border-color:#bfc6d8}button:disabled{opacity:.4;cursor:default}button.chosen:disabled{opacity:1}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.chosen{background:var(--green-soft);border-color:#93d0b0;color:var(--green);font-weight:600}
+button.danger{color:var(--red)}button.small{padding:2px 8px;font-size:12.5px}button.link{border:0;background:none;color:var(--accent);padding:2px 4px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:7px;padding:5px 9px;background:#fff;color:var(--text)}
+header{display:flex;align-items:center;gap:4px;background:var(--card);border-bottom:1px solid var(--line);padding:7px 14px;flex-wrap:wrap}
+.brand{font-weight:700;margin-right:14px}.brand small{font-weight:400;color:var(--soft);margin-left:5px}
+.tab{border:0;padding:6px 11px}.tab.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.grow{flex:1}
+.count{font-size:11.5px;font-weight:700;border-radius:20px;padding:0 6px;margin-left:6px;background:var(--amber-soft);color:var(--amber)}
+.banner{padding:7px 16px;font-weight:600;background:var(--amber-soft);color:var(--amber)}
+.body{flex:1;display:flex;min-height:0}
+#view{flex:1;overflow:auto;padding:12px 16px;min-width:0}
+.narrow{max-width:960px;margin:0 auto}
+aside{width:330px;flex:none;border-left:1px solid var(--line);background:var(--card);overflow:auto;padding:13px}
+.guide{font-size:13px;background:var(--accent-soft);border-radius:8px;padding:7px 12px;margin-bottom:9px}
+.status{border-radius:10px;padding:12px 16px;margin-bottom:10px;background:var(--green-soft);color:var(--green)}
+.status.warn{background:var(--amber-soft);color:var(--amber)}.status h2{margin:0;font-size:17px}.status p{margin:2px 0 0;color:var(--text)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
+.item{display:flex;gap:11px;align-items:center;padding:9px 13px;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}
+.item .txt{flex:1;min-width:0}.item p{margin:1px 0 0;color:var(--soft);overflow-wrap:anywhere}.item .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:48%}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none}.dot.red{background:#d4453e}.dot.amber{background:#e09a24}.dot.green{background:#2a9d68}
+h3.sec{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);margin:14px 0 6px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.step{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 13px}.step b{display:block}.step span{color:var(--soft)}
+.tools{display:flex;gap:7px;margin-bottom:8px;flex-wrap:wrap;align-items:center}.tools input[type=search]{flex:1;min-width:150px}
+.row{display:grid;grid-template-columns:14px 24px 32px minmax(120px,1.1fr) minmax(0,1.3fr) auto;gap:8px;align-items:center;padding:3px 10px;min-height:33px;border-bottom:1px solid var(--line);cursor:pointer}
+.row:last-child{border-bottom:0}.row:hover{background:#f9faff}.row.flash{animation:flash 1.4s ease-out}
+@keyframes flash{0%,35%{box-shadow:0 0 0 3px rgba(63,81,214,.55) inset}100%{box-shadow:0 0 0 3px rgba(63,81,214,0) inset}}
+.row.sel{background:var(--accent-soft)}.row.off .name{color:#98a0b0}
+.row.over{box-shadow:inset 0 3px 0 var(--accent)}.row.under{box-shadow:inset 0 -3px 0 var(--accent)}
+.grip{color:#aab1c2;cursor:grab;user-select:none}.pos{color:var(--soft);font-variant-numeric:tabular-nums;text-align:right;font-size:12px}
+.name,.say{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.name{font-weight:600}.name small{font-weight:400;color:var(--soft);margin-left:7px}
+.say{font-size:12.5px;color:var(--soft)}.say.red{color:var(--red)}.say.amber{color:var(--amber)}.say.green{color:var(--green)}
+.moves{display:flex;gap:3px}.moves button{padding:0 7px;font-size:11.5px;line-height:19px}
+.switch{width:30px;height:17px;border-radius:20px;background:#c9cfdc;border:0;padding:0;position:relative}
+.switch::after{content:"";position:absolute;width:13px;height:13px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left .12s}.switch.on{background:#1f9460}.switch.on::after{left:15px}
+.chip{font-size:11.5px;font-weight:600;border-radius:20px;padding:1px 8px;background:var(--bg);color:var(--soft);white-space:nowrap}
+.clash{padding:11px 14px}.clash h4{margin:0;font-size:14px}.clash p{margin:3px 0;color:var(--soft)}.choose{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:7px}
+details{margin-top:6px}summary{cursor:pointer;color:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:5px;table-layout:fixed}td,th{border-top:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{color:var(--soft)}td.win{background:var(--green-soft);font-weight:600}
+.path{font:11.5px Consolas,monospace;overflow-wrap:anywhere}
+aside h2{margin:0;font-size:15.5px;overflow-wrap:anywhere}aside h4{margin:12px 0 4px;font-size:11.5px;color:var(--soft);text-transform:uppercase;letter-spacing:.05em}aside p{margin:5px 0}aside textarea{width:100%;min-height:50px;resize:vertical}
+.files{max-height:170px;overflow:auto;border:1px solid var(--line);border-radius:7px;padding:5px 8px;margin-top:5px}
+#savebar{display:flex;gap:12px;align-items:center;padding:9px 16px;background:#1b2333;color:#fff}#savebar[hidden]{display:none}#savebar .txt{flex:1;min-width:0}#savebar ul{margin:3px 0 0;padding-left:18px;max-height:96px;overflow:auto;color:#cdd3e2;font-size:12.5px}
+.drop{border:2px dashed #bcc3d6;border-radius:12px;padding:30px 18px;text-align:center;background:var(--card);margin-bottom:10px}.drop.hot{border-color:var(--accent);background:var(--accent-soft)}
+.empty{text-align:center;color:var(--soft);padding:22px}
+#toast{position:fixed;top:56px;left:50%;transform:translateX(-50%);background:#1b2333;color:#fff;padding:9px 16px;border-radius:9px;max-width:620px;display:none;z-index:30;box-shadow:0 8px 24px #0003}#toast.bad{background:var(--red)}
+dialog{border:0;border-radius:12px;padding:17px 20px;width:min(560px,92vw);box-shadow:0 20px 60px #1b233340;color:var(--text)}dialog::backdrop{background:#1b233366}dialog h3{margin:0 0 7px}dialog .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:13px}dialog .long{max-height:56vh;overflow:auto}
+@media(max-width:1100px){aside{width:285px}.row{grid-template-columns:14px 24px 32px minmax(0,1fr) auto}.say{display:none}.steps{grid-template-columns:1fr}}
+.sep{display:grid;grid-template-columns:14px 20px minmax(0,1fr) auto;gap:8px;align-items:center;padding:4px 10px;min-height:29px;border-bottom:1px solid var(--line);background:#eef0f6;font-weight:700;cursor:pointer;border-left:4px solid var(--c,#8b93a7)}
+.sep .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sep small{font-weight:400;color:var(--soft);margin-left:7px}.sep .acts{display:flex;gap:4px}.sep .acts button{padding:0 7px;font-size:11.5px;line-height:19px;font-weight:400}
+.sep.over{box-shadow:inset 0 3px 0 var(--accent)}.sep.under{box-shadow:inset 0 -3px 0 var(--accent)}
+.row.beats{background:#e6f5ec}.row.beaten{background:#fdecea}.row.picked{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.more>summary{cursor:pointer;color:var(--soft);padding:8px 2px;font-weight:600}.more[open]>summary{margin-bottom:4px}.mbar{position:sticky;top:-14px;z-index:6;background:var(--bg);padding-top:14px;margin-top:-14px}.mbar .tools{margin-bottom:6px}.bulk{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:var(--accent-soft);border-radius:8px;padding:6px 10px;margin-bottom:8px}
+.fl{display:flex;gap:6px;align-items:center;justify-content:space-between;padding:1px 0}.fl span{min-width:0}.fl.hid span{text-decoration:line-through;color:var(--soft)}
+.fields{display:grid;grid-template-columns:78px minmax(0,1fr);gap:4px 7px;align-items:center}.fields input,.fields select{padding:2px 7px;width:100%}
+.swatch{width:22px;height:22px;border-radius:50%;border:2px solid #fff;outline:1px solid var(--line);cursor:pointer;display:inline-block}.swatch input{position:absolute;opacity:0;pointer-events:none}.swatch:has(input:checked){outline:2px solid var(--text)}
+.fl{align-items:flex-start}.fl span{overflow-wrap:anywhere}.fl button{flex:none;white-space:nowrap}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:4px}.prog i{display:block;height:100%;background:var(--accent)}
+.nxm{cursor:pointer;align-items:center}.nxm:hover{background:var(--accent-soft)}.nxm img,.noimg{width:96px;height:54px;object-fit:cover;border-radius:5px;background:var(--line);flex:none}
+.two{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+button.chosenkind{background:var(--accent-soft);color:var(--accent);font-weight:700}.dot.green{background:#1f9460}
+.narrow{max-width:1080px}
+aside{width:var(--panel,440px);max-width:54vw;padding:0;border-left:0;display:flex;flex-direction:column;overflow:hidden}aside[hidden]{display:none}
+#resizer{width:7px;flex:none;cursor:col-resize;background:var(--line);border-left:2px solid var(--card);border-right:2px solid var(--card)}#resizer:hover,#resizer.on{background:var(--accent)}#resizer[hidden]{display:none}
+body.sizing{cursor:col-resize;user-select:none}
+.ph{padding:12px 15px 0;border-bottom:1px solid var(--line)}.ph h2{font-size:17px;margin:0}.ph .line{display:flex;gap:9px;align-items:center;margin:7px 0}
+.pt{display:flex;gap:2px;margin-top:6px}.pt button{border:0;border-radius:7px 7px 0 0;border-bottom:3px solid transparent;padding:6px 11px;color:var(--soft)}.pt button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
+.pb{flex:1;overflow:auto;padding:12px 15px;background:var(--bg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin-bottom:10px}.card h4{margin:0 0 7px}.card p{margin:4px 0}
+.hero{width:100%;max-height:210px;object-fit:cover;border-radius:10px;margin-bottom:10px;background:var(--line);display:block}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:9px}.facts div{min-width:0}.facts small{display:block;color:var(--soft);font-size:11.5px}.facts b{overflow-wrap:anywhere}
+.pill{display:inline-block;border-radius:8px;padding:5px 10px;background:var(--bg);font-size:12.5px;flex:1}.pill.red{background:var(--red-soft);color:var(--red)}.pill.amber{background:var(--amber-soft);color:var(--amber)}.pill.green{background:var(--green-soft);color:var(--green)}
+.card.new{background:var(--amber-soft);border-color:#e8c98c}
+.files{max-height:none;background:var(--card)}
+.upd{padding:0 7px;margin-right:7px;font-size:11.5px;font-weight:700;line-height:18px;background:#e07b12;border-color:#e07b12;color:#fff;border-radius:20px}
+.jt{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 13px;border-bottom:1px solid var(--line)}.jt:last-child{border-bottom:0}.jt img,.jt .noimg{width:76px;height:44px}.jt p{margin:1px 0;color:var(--soft);font-size:12.5px;overflow-wrap:anywhere}.jt .acts{display:flex;gap:6px}
+table.dl{table-layout:fixed;font-size:12.5px;margin:0}table.dl td,table.dl th{padding:6px 9px;vertical-align:middle}table.dl tr:first-child th{border-top:0}table.dl .acts{display:flex;gap:5px;justify-content:flex-end}
+.nxm.on{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.soc{display:flex;gap:7px;margin:2px 0 6px;flex-wrap:wrap}.soc button{padding:4px 11px;font-size:12.5px}.soc button.chosen{opacity:1}
+.rs{display:inline-flex;gap:3px;margin-right:7px;min-width:52px}.rs button{padding:0 4px;font-size:11.5px;line-height:19px;filter:grayscale(1);opacity:.65}.rs button.e{filter:none;opacity:1;background:var(--green-soft);border-color:#93d0b0}.rs button.t{filter:none;opacity:1;color:#c98200;background:var(--amber-soft)}
+.lined{position:relative}.lined .row,.lined .sep{padding-right:var(--gutter)}
+svg.lines{position:absolute;left:0;top:0;pointer-events:none;overflow:hidden}svg.lines path{fill:none;stroke-width:2.2}
+/* ---------- GA look ---------- */
+:root{--bg:#faf8f4;--card:#fff;--line:#e9e4da;--text:#1e1d1b;--soft:#6f6a61;--accent:#2b59c3;--accent-soft:#e8eefb;--side:#f2eee5;--ink:#1e1d1b}
+body{display:grid;grid-template-columns:216px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;font-size:13.5px}
+header{grid-column:1;grid-row:1/-1;display:flex;flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:0;padding:14px 10px 10px;background:var(--side);border-right:1px solid var(--line);border-bottom:0;overflow:auto}
+.brand{display:flex;align-items:center;gap:9px;margin:0 2px 8px}.logo{width:44px;height:35px;flex:none}.brand b{display:block;font-size:14px;line-height:1.2;white-space:nowrap}.brand em{font-style:normal;font-weight:900}.brand small{display:block;margin:0;font-size:11px;color:var(--soft);font-weight:400;white-space:nowrap}
+#tabs{display:flex;flex-direction:column;gap:2px}
+.grp{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#9a9387;margin:12px 10px 3px}
+.tab{display:flex;align-items:center;gap:10px;border:0;background:none;padding:7px 10px;border-radius:9px;text-align:left;white-space:nowrap;font-weight:500}
+.tab:hover{background:#e9e3d6}.tab.on,.tab.on:hover{background:var(--ink);color:#faf6ec;font-weight:600}.tab svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.tab .t{flex:1}.tab .count{margin:0}.tab.on .count{background:#faf6ec;color:var(--ink)}
+.quit{border:0;background:none;text-align:left;color:var(--soft);padding:7px 10px;margin-top:8px}
+#top{grid-column:2;grid-row:1;display:flex;align-items:center;gap:8px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--line);min-width:0}
+.where{display:flex;align-items:baseline;gap:14px;min-width:0}#title{margin:0;font-size:19px;letter-spacing:-.01em;white-space:nowrap}
+#stats{display:flex;gap:6px;overflow:hidden;white-space:nowrap}#stats .chip{background:var(--side);border:0;padding:2px 10px;font-size:12px}#stats button.chip:hover{background:#e6dfd0}#stats .chip.warn{background:var(--amber-soft);color:var(--amber)}
+#banners{grid-column:2;grid-row:2;min-width:0}.body{grid-column:2;grid-row:3;min-width:0}
+#view{padding:14px 18px}
+button{border-radius:8px;transition:background .12s,border-color .12s}button:hover:not(:disabled){border-color:#c9c1b1}
+button.primary{background:var(--ink);border-color:var(--ink);color:#faf6ec}button.primary:hover:not(:disabled){background:#3a3834;border-color:#3a3834}
+input,select,textarea{border-radius:8px}
+.box,.card{border-radius:12px;box-shadow:0 1px 2px #1e1d1b0a,0 4px 14px #1e1d1b08}
+.guide{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--ink);border-radius:10px;color:var(--soft)}.guide b{color:var(--text)}
+#view>.tools{position:sticky;top:-14px;z-index:6;background:var(--bg);padding:8px 0;margin:-4px 0 4px}
+.row{min-height:40px;padding-top:4px;padding-bottom:4px;transition:background .1s}.row:hover{background:#faf7f0}.row.sel,.row.picked{background:var(--accent-soft)}.row.sel{box-shadow:inset 3px 0 0 var(--accent)}
+.name{font-size:14px}.name small{font-size:11px;background:var(--side);border-radius:6px;padding:1px 7px;margin-left:9px}
+.moves{opacity:0}.row:hover .moves,.row.sel .moves,.row:focus-within .moves{opacity:1}
+.sep{background:var(--side)}
+.switch{width:34px;height:19px;background:#d3ccbd}.switch::after{width:15px;height:15px;box-shadow:0 1px 2px #0003}.switch.on::after{left:17px}
+.ph{background:var(--card)}.pt button.on{color:var(--text);border-bottom-color:var(--ink)}
+#resizer{background:var(--line);border-color:var(--card)}
+#toast{background:var(--ink)}#toast{top:64px}#toast.bad{background:var(--red)}
+dialog{border-radius:16px}dialog::backdrop{background:#1e1d1b55;backdrop-filter:blur(2px)}
+::-webkit-scrollbar{width:11px;height:11px}::-webkit-scrollbar-thumb{background:#d8d1c3;border-radius:9px;border:3px solid transparent;background-clip:padding-box}
+@media (max-width:1280px){body{grid-template-columns:62px minmax(0,1fr)}header{padding:12px 7px}.brand{margin:0 0 6px;justify-content:center}.brand div,.grp,.tab .t,.quit .lbl{display:none}.tab{justify-content:center;gap:3px;padding:8px 4px}.tab .count{font-size:10px;padding:0 4px}.quit{text-align:center}#stats{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- save panel lives in the left bar, under Settings ---------- */
+#savebar{display:block;margin:12px 0 4px;padding:10px 10px 9px;border-radius:12px;background:var(--ink);color:#fff;box-shadow:0 4px 14px #1e1d1b30}
+#savebar[hidden]{display:none}
+#savebar .txt b{display:block;font-size:12.5px;line-height:1.3}
+#savebar ul{margin:6px 0 8px;padding-left:16px;max-height:170px;overflow:auto;color:#cdd3e2;font-size:12px}#savebar li{margin:2px 0}
+#savebar .btns{display:flex;flex-direction:column;gap:6px}
+#savebar button{width:100%;padding:6px 8px;background:transparent;border-color:#ffffff40;color:#fff}
+#savebar button:hover:not(:disabled){background:#ffffff1a;border-color:#ffffff80}
+#savebar button:disabled{opacity:.45}
+#savebar .primary{background:#faf6ec;border-color:#faf6ec;color:var(--ink);font-weight:600}
+#savebar .primary:hover:not(:disabled){background:#fff;border-color:#fff}
+@media (max-width:1280px){#savebar{padding:6px 4px}#savebar .txt b{font-size:10px;text-align:center}#savebar ul{display:none}#savebar button{padding:5px 2px;font-size:10.5px;white-space:normal}}
+/* ---------- right-click menu ---------- */
+#ctx{position:fixed;z-index:50;min-width:230px;max-width:320px;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 32px #1e1d1b33}
+#ctx[hidden]{display:none}
+#ctx button{display:flex;width:100%;align-items:center;gap:8px;text-align:left;border:0;background:none;padding:7px 11px;border-radius:8px;font-size:13px}
+#ctx button:hover{background:var(--accent-soft)}#ctx button.bad{color:var(--red)}#ctx button.bad:hover{background:var(--red-soft)}
+#ctx hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
+#ctx .hd{padding:5px 11px 3px;font-size:11.5px;color:var(--soft);font-weight:600}
+
+/* ---------- v16: lighter colours, clearer signs, win button ---------- */
+:root{--bg:#fcfbf9;--side:#f8f5ef;--line:#ece8df;--accent:#3463d8;--accent-soft:#eaf0fd;--green:#17814f;--green-soft:#e6f6ee;--red:#c23a33;--red-soft:#fdeeec;--amber:#8f5600;--amber-soft:#fff3d9}
+.tab:hover{background:#f0ebe0}.tab.on,.tab.on:hover{background:var(--accent-soft);color:var(--accent);font-weight:600}.tab.on .count{background:var(--accent);color:#fff}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}button.primary:hover:not(:disabled){background:#2a54c0;border-color:#2a54c0}
+.guide{border-left-color:var(--accent)}
+#savebar{background:#fff8e8;color:var(--text);border:1px solid #f1dcab;box-shadow:0 3px 12px #b8860b14}
+#savebar ul{color:var(--soft)}
+#savebar button{background:#fff;border-color:#e6d6ae;color:var(--text)}#savebar button:hover:not(:disabled){background:#fffdf6;border-color:#d4bf86}
+#savebar .primary,#savebar .primary:hover:not(:disabled){background:var(--accent);border-color:var(--accent);color:#fff}
+#savebar .txt b::before{content:"●";color:#e09a24;margin-right:6px;font-size:10px}
+.sep{background:color-mix(in srgb,var(--c,#8b93a7) 12%,#fff)}
+.row:hover{background:#f8f9fe}.row.beats{background:#eef8f2}.row.beaten{background:#fff1ef}
+.switch{background:#ddd7ca}.switch.on{background:#27a76d}
+#toast{background:#fff;color:var(--text);border:1px solid var(--line);box-shadow:0 8px 28px #1e1d1b1f}#toast.bad{background:var(--red-soft);color:var(--red);border-color:#f0c4c0}
+.chip{background:#f3f0e8}
+.say::before{content:"·";display:inline-block;width:16px;height:16px;line-height:16px;text-align:center;border-radius:50%;margin-right:7px;font-size:11px;font-weight:800;background:#efece5;color:#8a8579;vertical-align:-3px}
+.say.red::before{content:"✕";background:var(--red-soft);color:var(--red)}.say.amber::before{content:"!";background:var(--amber-soft);color:var(--amber)}.say.green::before{content:"✓";background:var(--green-soft);color:var(--green)}.say.offsay::before{content:"–"}
+.moves .rs,.moves>button:not(.win){opacity:0}.moves{opacity:1}.row:hover .moves .rs,.row:hover .moves>button,.row.sel .moves .rs,.row.sel .moves>button,.row:focus-within .moves .rs,.row:focus-within .moves>button{opacity:1}
+.win{background:var(--accent-soft);color:var(--accent);border-color:#c5d3f5;font-weight:600;white-space:nowrap}.win:hover:not(:disabled){background:#dbe6fc;border-color:#9fb6ee}
+#ctx .ic{display:inline-block;width:18px;text-align:center;color:var(--soft);flex:none}#ctx button.win{background:none;color:var(--accent);font-weight:600}#ctx button.win .ic{color:var(--accent)}#ctx button.bad .ic{color:var(--red)}
+#ctx{box-shadow:0 12px 36px #1e1d1b24}
+
+/* ---------- v17: tidy rows, every column in the same place ---------- */
+.row{grid-template-columns:16px 30px 40px minmax(170px,1.5fr) 118px minmax(0,1.6fr) 176px;gap:10px;min-height:42px}
+.row .name{display:flex;align-items:center;gap:8px;min-width:0}.row .name small{margin:0;white-space:nowrap}
+.row .name .upd{margin:0;padding:1px 8px;font-size:11.5px;flex:none}
+.row .cat .chip{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-weight:500;background:#f1eee7;color:#6b665a}
+.row .moves{display:flex;justify-content:flex-end;align-items:center;gap:5px;width:176px}
+.say:empty::before{display:none}.say.offsay{color:#a39e92}.say.offsay::before{display:none}
+.row .say{padding-left:2px}
+@media(max-width:1100px){.row{grid-template-columns:16px 28px 38px minmax(0,1fr) auto}.row .cat{display:none}}
+
+/* ---------- v17: buttons that used to sit on top now live in the left bar ---------- */
+.side-play{width:100%;margin:2px 0 6px;padding:9px 10px;border-radius:10px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px}
+#head{display:flex;flex-direction:column;gap:6px;margin:8px 0 6px}
+#head .sbtn{display:flex;align-items:center;gap:8px;width:100%;margin:0;padding:8px 11px;border-radius:10px;font-weight:600;text-align:left}
+#head .sbtn.upd{background:#e07b16;color:#fff;border:0}
+.acct{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:8px 10px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.acct .av{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#faf6ec;display:grid;place-items:center;font-weight:700}
+.acct .who{min-width:0}.acct .who b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.acct .who small{display:block;color:var(--soft);font-size:11px;line-height:1.25}
+.sidetools{display:flex;gap:6px;margin-bottom:6px}.sidetools button{flex:1;padding:6px 4px;font-size:12.5px}
+@media (max-width:1280px){.side-play .lbl,.sidetools .lbl,#head .lbl{display:none}.sidetools{flex-direction:column}.acct{justify-content:center;padding:6px}#head .sbtn{justify-content:center;padding:8px 4px}}
+
+/* ---------- v17: updates page ---------- */
+.uhead{display:flex;gap:16px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:14px}
+.uhead h2{margin:0 0 4px;font-size:19px}.uhead p{margin:0;color:var(--soft);max-width:560px}.uhead .acts{display:flex;gap:8px;flex:none}
+.ubadge{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#e07b16;color:#fff;font-size:15px;vertical-align:2px}.ubadge.ok{background:var(--green)}
+.ucards{display:flex;flex-direction:column;gap:10px}
+.ucard{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;transition:box-shadow .15s,transform .15s}
+.ucard:hover{box-shadow:0 6px 20px #1e1d1b14;transform:translateY(-1px)}
+.upic{width:120px;height:76px;border-radius:10px;overflow:hidden;background:#ece8de}.upic img{width:100%;height:100%;object-fit:cover;display:block}.upic .noimg{display:block;width:100%;height:100%}
+.uname{display:block;font-size:15.5px;margin-bottom:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uver{display:flex;align-items:center;gap:8px;font-weight:700}.vold{color:var(--soft);background:#f1eee7;border-radius:20px;padding:2px 10px;font-size:12.5px}.varrow{color:#e07b16}.vnew{color:#fff;background:#e07b16;border-radius:20px;padding:2px 10px;font-size:12.5px}
+.usub{margin:6px 0 0;color:var(--soft);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.utext{margin:3px 0 0;font-size:12.5px;color:#4d4a43;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.uacts{display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:150px}
+@media(max-width:1100px){.ucard{grid-template-columns:84px minmax(0,1fr)}.upic{width:84px;height:56px}.uacts{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}.uhead{flex-direction:column;align-items:flex-start}}
+
+/* ---------- v17: guide page ---------- */
+.gdoc{max-width:860px}.gdoc .sec{margin:20px 0 8px}
+.ghero{display:flex;gap:18px;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#fffaf0,#f3ecdc);border:1px solid var(--line);border-radius:16px;padding:20px 24px;margin-bottom:16px}
+.ghero h2{margin:0 0 6px;font-size:22px}.ghero p{margin:0;color:#4d4a43;max-width:600px;line-height:1.5}
+.gring{flex:none;width:76px;height:76px;border-radius:50%;background:conic-gradient(var(--green) calc(var(--p)*1%),#e6dfce 0);display:grid;place-items:center;position:relative}
+.gring::before{content:"";position:absolute;inset:7px;border-radius:50%;background:#fffaf0}.gring b,.gring small{position:relative;line-height:1.1;text-align:center}.gring b{font-size:17px;margin-top:8px}.gring small{color:var(--soft);font-size:10.5px;margin-top:-26px;display:block}
+.gring{align-content:center;grid-template-rows:auto auto;row-gap:0}
+.gdot{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:var(--amber-soft);color:var(--amber)}.gdot.ok{background:var(--green-soft);color:var(--green)}.gdot.opt{background:#efece5;color:#8a8579}
+.gstep{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
+.gstep>summary{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;font-weight:600;list-style:none}.gstep>summary::-webkit-details-marker{display:none}
+.gstep>summary::after{content:"▾";margin-left:auto;color:var(--soft);transition:transform .15s}.gstep[open]>summary::after{transform:rotate(180deg)}
+.gstep[open]>summary{border-bottom:1px solid var(--line);background:#fcfaf5}
+.gn{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#faf6ec;display:grid;place-items:center;font-size:12.5px;font-weight:700}
+.gbody{padding:12px 18px 14px;line-height:1.55}.gbody p{margin:6px 0}.gbody ul,.gbody ol{margin:6px 0;padding-left:22px}.gbody li{margin:4px 0}
+.gtip{margin:10px 0;background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:8px;padding:8px 12px;font-size:13px}
+.gkeys .item{align-items:center}.gkeys kbd{flex:none;min-width:150px;font:600 12px "Cascadia Mono",Consolas,monospace;background:#f1eee7;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:3px 8px}
+.gstep>summary{color:var(--text)}.gt{color:var(--text)}.gfoot{margin:18px 0 6px;color:var(--soft);font-size:12.5px}
+@media(max-width:1100px){.ghero{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<header><div class="brand"><svg class="logo" viewBox="14 60 372 290" aria-hidden="true"><circle cx="200" cy="200" r="118" fill="#1e1d1b"/><g transform="translate(200 206) rotate(-22)" fill="none"><path d="M -178 0 A 178 40 0 0 0 178 0" stroke="#f2eee5" stroke-width="40"/><path d="M -118 -30 C -150 -22 -178 -12 -178 0 A 178 40 0 0 0 178 0 C 178 -12 150 -22 118 -30" stroke="#1e1d1b" stroke-width="17"/></g></svg><div><b><em>GA</em> Mod Manager</b><small>v1.0 · for No Man's Sky</small></div></div>
+<button class="primary play side-play" data-act="play" title="Start No Man's Sky through Steam">▶<span class="lbl"> Play</span></button>
+<nav id="tabs"></nav><div id="savebar" hidden></div><span class="grow"></span><div id="head"></div>
+<div class="sidetools"><button data-act="rescan" title="Look at the mods folder again">⟳<span class="lbl"> Refresh</span></button><button data-act="help" title="Help">?<span class="lbl"> Help</span></button></div>
+<button class="quit" data-act="quit" title="Close the manager">✕<span class="lbl"> Close app</span></button></header>
+<div id="top"><div class="where"><h1 id="title">My mods</h1><div id="stats"></div></div><span class="grow"></span></div>
+<div id="banners"></div>
+<div class="body"><div id="view"></div><div id="resizer" title="Drag to make the side window wider or narrower" hidden></div><aside id="detail" hidden></aside></div>
+<div id="ctx" hidden></div>
+<div id="toast" role="status"></div>
+<dialog id="dlg"></dialog>
+<input type="file" id="file" accept=".zip,.7z,.rar" hidden>
+<script>
+
+const TOKEN=location.hash.slice(1)||sessionStorage.getItem('t')||'';
+try{sessionStorage.setItem('t',TOKEN)}catch(e){}
+history.replaceState(null,'',location.pathname);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D=null,view=[],seps=[],savedView=[],picked=new Set(),anchor=null,sortBy='',dl=null,fq='',fshared=false,order=[],on={},allOff=false,clean=false,tab='mods',sel=null,q='',cat='',filt='',showMerge=false,open=new Set(),profiles={},hist={backups:[],removed:[]},running=false,dragId=null;
+
+async function call(action,body){
+ const r=await fetch('/api/'+action,{method:'POST',headers:{'X-Token':TOKEN,'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+ const j=await r.json(); if(!r.ok) throw new Error(j.error||'Error'); return j;
+}
+function toast(msg,bad){const t=$('#toast');t.textContent=msg;t.className=bad?'bad':'';t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',bad?9000:3800)}
+const guard=fn=>async(...a)=>{try{await fn(...a)}catch(e){toast(e.message==='Failed to fetch'?'The manager has closed. Start it again.':e.message,true)}};
+function ask(title,html,ok='OK',danger=false){return new Promise(res=>{const d=$('#dlg');d.innerHTML=`<h3>${esc(title)}</h3><div class="long">${html}</div><form method="dialog" class="acts">${ok?`<button value="no">Cancel</button><button value="yes" class="${danger?'danger':'primary'}">${esc(ok)}</button>`:'<button value="no">Close</button>'}</form>`;d.returnValue='';d.onclose=()=>res(d.returnValue==='yes');d.showModal()})}
+
+const mod=id=>D.mods.find(m=>m.id===id);
+const label=id=>mod(id)?.folder||id;
+const rank=id=>order.indexOf(id);
+function savedState(){return {order:D.mods.map(m=>m.id),on:Object.fromEntries(D.mods.map(m=>[m.id,m.enabled])),allOff:D.disableAll}}
+function changes(){if(!D||D.needGame)return 0;const s=savedState();let n=0;
+ const moved=order.filter((id,i)=>s.order[i]!==id).length; if(moved)n+=moved;
+ n+=order.filter(id=>s.on[id]!==on[id]).length; if(allOff!==s.allOff)n++; if(clean)n++; return n}
+const orderPayload=()=>order.map(id=>({name:id,enabled:on[id]}));
+
+async function load(keep){
+ const kept=keep&&D&&!D.needGame?{order:[...order],on:{...on},allOff}:null;
+ D=await call('scan');running=!!D.running;clean=false;
+ if(!D.needGame){const s=savedState();order=s.order;on=s.on;allOff=s.allOff;
+  const base=kept?view:D.layout.view;seps=kept?seps:D.layout.seps;
+  if(kept){order=[...kept.order.filter(i=>mod(i)),...order.filter(i=>!kept.order.includes(i))];for(const i in kept.on)if(i in on)on[i]=kept.on[i];allOff=kept.allOff}
+  view=weave(base,order);savedView=weave(D.layout.view.length?D.layout.view:view,s.order);picked=new Set([...picked].filter(mod));
+  if(sel&&!mod(sel))sel=null;if(!sel)sel=order[0]||null;if(!panelW)panelW=D.prefs.panel||440;document.documentElement.style.setProperty('--panel',panelW+'px');
+  const [p,h]=await Promise.all([call('profiles'),call('history')]);profiles=p.profiles;hist=h;}
+ render();
+}
+
+/* ---------- groups: "view" is mods and group headers; the mod order is the view without headers ---------- */
+const isSep=k=>k[0]==='#';
+const sepOf=k=>seps.find(s=>s.id===k);
+function weave(base,mods){
+ /* keep each header in front of the first mod that followed it */
+ const before={},end=[];
+ const known=base.filter(k=>isSep(k)?sepOf(k):mods.includes(k));
+ seps.forEach(s=>{if(!known.includes(s.id))known.push(s.id)});
+ known.forEach((k,i)=>{if(!isSep(k))return;const next=known.slice(i+1).find(x=>!isSep(x));if(next)(before[next]=before[next]||[]).push(k);else end.push(k)});
+ return [...mods.flatMap(m=>[...(before[m]||[]),m]),...end];
+}
+const setOrder=o=>{view=weave(view,o);order=o};
+const members=id=>{const i=view.indexOf(id),out=[];for(let k=i+1;k<view.length&&!isSep(view[k]);k++)out.push(view[k]);return out};
+const groupOf=m=>{for(let i=view.indexOf(m);i>=0;i--)if(isSep(view[i]))return view[i];return ''};
+const saveLayout=()=>call('layout',{seps,view}).then(()=>{savedView=[...view]}).catch(e=>toast(e.message,true));
+function relayout(){order=view.filter(k=>!isSep(k));render();if(!changes())saveLayout()}
+/* move keys (mods or headers) next to another key */
+let undoStack=[];const snap=()=>{undoStack.push([...view]);if(undoStack.length>60)undoStack.shift()};
+function place(keys,target,after){
+ if(keys.includes(target))return;snap();const block=view.filter(k=>keys.includes(k));view=view.filter(k=>!keys.includes(k));
+ let i=view.indexOf(target);if(after){i++;if(isSep(target)&&sepOf(target).closed)while(i<view.length&&!isSep(view[i]))i++}
+ view.splice(i,0,...block);relayout();
+}
+
+/* ---------- analysis for the order on screen ---------- */
+function analyse(){
+ const info=Object.fromEntries(order.map(id=>[id,{clash:new Set(),merge:new Set(),lost:new Set()}]));
+ const pairs=D.pairs.map(p=>{
+  const active=on[p.a]&&on[p.b]&&!allOff;
+  const winner=rank(p.a)<rank(p.b)?p.a:p.b, loser=winner===p.a?p.b:p.a;
+  const bad=p.files.filter(f=>f.type==='clash'||f.type==='replace');
+  const values=bad.reduce((n,f)=>n+(f.type==='clash'?f.shared:1),0);
+  if(active){
+   if(bad.length){info[p.a].clash.add(p.b);info[p.b].clash.add(p.a);
+    bad.forEach(f=>f.type==='replace'?info[loser].lost.add(f.path):f.ids.forEach(k=>info[loser].lost.add(f.path+'#'+k)))}
+   else{info[p.a].merge.add(p.b);info[p.b].merge.add(p.a)}
+  }
+  return {...p,active,winner,loser,bad,values};
+ });
+ for(const m of D.mods){const i=info[m.id];i.dead=on[m.id]&&m.units>0&&i.lost.size>=m.units}
+ return {info,pairs};
+}
+function suggestion(){
+ /* the more focused mod of a clashing pair should win, so a small tweak is not swallowed by a big pack */
+ const A=analyse(),before={},why=[];order.forEach(i=>before[i]=new Set());
+ for(const p of A.pairs){if(!p.active||!p.bad.length)continue;const a=mod(p.a),b=mod(p.b);
+  const small=a.units<=b.units?a:b,big=small===a?b:a;
+  if(big.units>=small.units*2){before[big.id].add(small.id);if(p.winner!==small.id)why.push(`<li>Move <b>${esc(small.folder)}</b> above <b>${esc(big.folder)}</b>. It is the smaller mod, so this keeps its few changes working.</li>`)}}
+ const res=[...order];for(let n=0;n<order.length;n++){let moved=false;for(const big of order)for(const s of before[big]){const x=res.indexOf(s),y=res.indexOf(big);if(x>y){res.splice(x,1);res.splice(y,0,s);moved=true}}if(!moved)break}
+ const ok=order.every(big=>[...before[big]].every(s=>res.indexOf(s)<res.indexOf(big)));
+ return ok?{order:res,why}:{order:[...order],why:[]};
+}
+
+/* ---------- plain words ---------- */
+const WHAT=[[/GCCAMERAGLOBALS/,'camera settings'],[/GCSPACESHIPGLOBALS/,'starship flight settings'],[/GCAISPACESHIPGLOBALS/,'settings for other ships'],[/GCSKYGLOBALS/,'sky settings'],[/GCGRAPHICSGLOBALS/,'graphics settings'],[/GCGAMEPLAYGLOBALS/,'gameplay settings'],[/GCENVIRONMENTGLOBALS/,'planet and lighting settings'],[/GCUIGLOBALS/,'menu and screen settings'],[/GCVEHICLEGLOBALS/,'exocraft settings'],[/GCSIMULATIONGLOBALS/,'world settings'],[/GCSOLARGENERATION/,'star system settings'],[/GCPLAYERGLOBALS/,'player settings'],[/REWARDTABLE/,'rewards'],[/DEFAULTREALITY/,'shops and items'],[/EXPERIENCESPAWNTABLE/,'space events'],[/WEATHER/,'weather'],[/^PIPELINES\//,'the file that controls how the picture is drawn'],[/^SHADERS\//,'visual effect files'],[/^AUDIO\//,'sounds'],[/^TEXTURES\//,'textures (surface pictures)'],[/^MODELS\//,'3D models'],[/^LANGUAGE\//,'game text']];
+const what=path=>(WHAT.find(w=>w[0].test(path))||[0,'a game file'])[1];
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const things=p=>list([...new Set(p.bad.map(f=>what(f.path)))]);
+const pkey=p=>p.a+'|'+p.b;
+const sig=p=>p.winner+':'+p.bad.map(f=>f.path+'/'+f.shared).join(',');
+const reviewed=p=>D.reviewed[pkey(p)]===sig(p);
+const clashesOf=A=>A.pairs.filter(p=>p.active&&p.bad.length);
+const toDecide=A=>clashesOf(A).filter(p=>!reviewed(p));
+/* who beats whom right now: beats[x] = mods x overwrites, beatenBy[x] = mods that overwrite x */
+function fights(A){const beats={},beatenBy={};clashesOf(A).forEach(p=>{(beats[p.winner]=beats[p.winner]||new Set()).add(p.loser);(beatenBy[p.loser]=beatenBy[p.loser]||new Set()).add(p.winner)});return {beats,beatenBy}}
+
+/* what is different from the saved setup, in words */
+function pendingList(){
+ const s=savedState(),pos=Object.fromEntries(s.order.map((id,i)=>[id,i])),seq=order.map(i=>pos[i]),len=[],prev=[],tails=[];
+ seq.forEach((v,i)=>{let k=tails.findIndex(t=>seq[t]>v);if(k<0)k=tails.length;prev[i]=k?tails[k-1]:-1;tails[k]=i});
+ const stay=new Set();for(let i=tails.length?tails[tails.length-1]:-1;i>=0;i=prev[i])stay.add(i);
+ const out=[];
+ order.forEach((id,i)=>{if(!stay.has(i))out.push(`${label(id)} moves ${i<pos[id]?'up':'down'}: place ${pos[id]+1} → ${i+1}`)});
+ order.forEach(id=>{if(s.on[id]!==on[id])out.push(`${label(id)} will be switched ${on[id]?'on':'off'}`)});
+ if(allOff!==s.allOff)out.push(allOff?'All mods will be switched off':'Mods will be switched back on');
+ if(clean)out.push('Leftover names will be removed from the game\'s list');
+ 
+ return out;
+}
+
+/* ---------- screens ---------- */
+const TABS={mods:'My mods',install:'Downloads',conflicts:'Clashes',links:'Requirements',files:'Files',profiles:'Setups',history:'Backups',game:'Settings',guide:'Guide'};
+const GROUPS={mods:'Mods',conflicts:'Check',profiles:'Manage'};
+const ICONS={guide:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01',mods:'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',nexus:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c3.2 3 3.2 15 0 18M12 3c-3.2 3-3.2 15 0 18',install:'M12 4v11M7 10.5l5 5 5-5M5 20h14',conflicts:'M4 7h4l8 10h4M4 17h4l2.2-2.8M13.8 9.800L16 7h4',links:'M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1',files:'M6 3h8l4 4v14H6zM14 3v4h4',profiles:'M12 3l9 5-9 5-9-5zM3.500 13.500L12 18l8.500-4.500',history:'M9 6L4 11l5 5M4 11h10.500a4.500 4.500 0 0 1 0 9H11',game:'M4 7h9M18 7h2M4 17h3M12 17h8M15.500 4.500v5M9.500 14.500v5'};
+function render(){
+ if(!D)return;
+ if(D.needGame){$('#tabs').innerHTML='';$('#head').innerHTML='';$('#stats').innerHTML='';$('#title').textContent='Set up';$('#detail').hidden=true;$('#resizer').hidden=true;$('#savebar').hidden=true;$('#banners').innerHTML='';
+  $('#view').innerHTML=`<div class="narrow"><div class="status warn"><h2>Where is No Man's Sky?</h2><p>I looked in Steam, GOG and Xbox folders and could not find it. Choose the folder yourself.</p></div>${gamePicker()}</div>`;return}
+ const A=analyse();
+ tabBar(A);headBar();
+ let b='';if(running)b+=`<div class="banner">The game is open. You can look around, but close it before you save, add or remove mods.</div>`;
+ if(D.guard?.updated)b+=`<div class="banner">The game was updated (build ${esc(D.guard.from)} → ${esc(D.guard.build)}). Mods may need new versions. <button class="small primary" data-act="goff">Switch off all mods</button> <button class="small" data-act="updates">Check for new versions</button> <button class="small" data-act="gok">Hide this</button></div>`;
+ if(D.guard?.off?.length)b+=`<div class="banner">${D.guard.off.length} mod${D.guard.off.length>1?'s are':' is'} switched off by the update guard. <button class="small" data-act="grestore">Switch them back on</button></div>`;
+ if(UP?.state==='new'&&!upLater)b+=`<div class="banner" id="upbar"><b>GA Mod Manager v${esc(UP.version)} is out.</b> ${upButtons()} <button class="small" data-act="uplater">Later</button></div>`;
+ if(allOff)b+=`<div class="banner">All mods are switched off. <button class="small" data-act="allon">Switch them back on</button></div>`;
+ if(tab==='mods')b+=D.issues.filter(i=>!i.mod).map(i=>`<div class="banner"><b>${esc(i.title)}.</b> ${esc(i.detail)}${i.fix==='clean'?` <button class="small" data-act="clean">${clean?'Keep them':'Clean up'}</button>`:''}</div>`).join('');
+ $('#banners').innerHTML=b;
+ const v=$('#view'),y=v.scrollTop;
+ v.innerHTML=({links:viewLinks,game:viewGame,account:viewAccount,nexus:viewNexus,mods:viewMods,conflicts:viewConflicts,install:viewInstall,files:viewFiles,profiles:viewProfiles,history:viewHistory,updates:viewUpdates,guide:viewGuide})[tab](A);
+ v.scrollTop=y;detail(A);savebar();
+}
+function tabBar(A=analyse()){
+ const d=toDecide(A).length,count={links:needCount(),install:busy(),conflicts:d};
+ $('#tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`${GROUPS[k]?`<div class="grp">${GROUPS[k]}</div>`:''}<button class="tab ${tab===k?'on':''}" data-act="tab" data-v="${k}" title="${v}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg><span class="t">${v}</span>${count[k]?`<span class="count">${count[k]}</span>`:''}</button>`).join('');
+ const onNow=allOff?0:order.filter(i=>on[i]).length;
+ $('#title').textContent=TABS[tab]||(tab==='nexus'?'Find on Nexus':tab==='updates'?'Mod updates':'Nexus account');
+ $('#stats').innerHTML=`<span class="chip">${order.length} mods</span><span class="chip">${onNow} on</span>${d?`<button class="chip warn" data-act="tab" data-v="conflicts">${d} clash${d>1?'es':''} to look at</button>`:''}`;
+}
+function savebar(){
+ const l=pendingList(),fresh=D.mods.filter(m=>!m.listed).length,bar=$('#savebar');
+ if(fresh)l.push(`${fresh} new mod${fresh>1?'s':''} will be added to the game's list`);
+ bar.hidden=!l.length;if(!l.length)return;
+ bar.innerHTML=`<div class="txt"><b>Not saved yet${l.length>1?' ('+l.length+')':''}</b><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="btns"><button class="primary" data-act="apply" ${!D.hasSettings||running?'disabled':''}>${running?'Close the game to save':'Save to game'}</button><button data-act="discard" ${changes()?'':'disabled'}>Cancel changes</button></div>`;
+}
+const guide=t=>`<div class="guide">${t}</div>`;
+function clashSentence(p){return `<b>${esc(label(p.a))}</b> and <b>${esc(label(p.b))}</b> both change ${esc(things(p))}.`}
+function chooser(p){const btn=id=>p.winner===id?`<button class="small chosen" disabled>✓ ${esc(label(id))} is used</button>`:`<button class="small" data-act="makewin" data-v="${esc(id)}" data-w="${esc(p.winner)}">Use ${esc(label(id))} instead</button>`;
+ return btn(p.a)+btn(p.b)+(reviewed(p)?`<button class="link" data-act="unok" data-v="${esc(pkey(p))}">Ask me again</button>`:`<button class="link" data-act="ok" data-v="${esc(pkey(p))}">I'm happy with this</button>`)}
+function status(A,id){const i=A.info[id],m=mod(id);
+ if(upd(id))return ['amber','New version on Nexus: '+upd(id).version];
+ if(!on[id])return ['','Switched off'];
+ if(allOff)return ['','Off (all mods are off)'];
+ if(i.dead)return ['red','Does nothing now: replaced by mods above'];
+ const ps=clashesOf(A).filter(p=>p.a===id||p.b===id),lose=ps.filter(p=>p.winner!==id),warn=D.issues.find(x=>x.mod===id&&x.level!=='info');
+ if(lose.length)return [lose.every(reviewed)?'':'red',`Partly replaced by ${list(lose.map(p=>label(p.winner)))}`];
+ if(ps.length)return [ps.every(reviewed)?'':'amber',`Used instead of parts of ${list(ps.map(p=>label(p.loser)))}`];
+ if(warn)return ['amber',warn.title];
+ if(!m.listed)return ['green','New'];
+ const note=D.issues.find(x=>x.mod===id);if(note)return ['',note.title];
+ return ['',m.note];
+}
+const filtering=()=>!!(q||cat||filt||sortBy);
+function matches(A,id){const m=mod(id),i=A.info[id];
+ if(q&&!(m.folder+' '+m.category+' '+m.note+' '+m.files.join(' ')).toLowerCase().includes(q.toLowerCase()))return false;
+ if(cat&&m.category!==cat)return false;
+ if(filt==='on')return on[id];if(filt==='off')return !on[id];if(filt==='upd')return !!upd(id);if(filt==='nolink')return !m.nexus&&!m.ownMod;if(filt==='clash')return i.clash.size>0;if(filt==='issue')return D.issues.some(x=>x.mod===id)||i.dead;return true}
+function visible(A){
+ if(filtering()){const ids=order.filter(id=>matches(A,id));
+  if(sortBy==='name')ids.sort((a,b)=>label(a).localeCompare(label(b)));
+  if(sortBy==='type')ids.sort((a,b)=>mod(a).category.localeCompare(mod(b).category));
+  if(sortBy==='new')ids.sort((a,b)=>mod(b).modified-mod(a).modified);
+  return ids}
+ let closed=false;return view.filter(k=>{if(isSep(k)){closed=sepOf(k).closed;return true}return !closed})}
+function sepRow(id,A){const s=sepOf(id),ms=members(id),bad=ms.filter(m=>clashesOf(A).some(p=>(p.a===m||p.b===m)&&!reviewed(p))).length;
+ return `<div class="sep" draggable="true" data-id="${esc(id)}" style="--c:${esc(s.color||'#8b93a7')}"><span class="grip">⠿</span><span>${s.closed?'▸':'▾'}</span>
+ <div class="n">${esc(s.name)}<small>${ms.length} mod${ms.length===1?'':'s'} · ${ms.filter(m=>on[m]).length} on${bad?` · ${bad} with a clash`:''}</small></div>
+ <div class="acts"><button data-act="grpon" data-v="${esc(id)}">All on</button><button data-act="grpoff" data-v="${esc(id)}">All off</button><button data-act="grpedit" data-v="${esc(id)}">Edit</button></div></div>`}
+function rows(A){const keys=visible(A);if(!keys.length)return '<div class="empty">No mods match your search.</div>';
+ const F=fights(A);
+ const pairs=sel?clashesOf(A).filter(p=>p.a===sel||p.b===sel):[];
+ return keys.map(id=>{if(isSep(id))return sepRow(id,A);
+ const m=mod(id),p=rank(id),[c,t]=status(A,id),pr=pairs.find(x=>x.a===id||x.b===id),rel=pr&&id!==sel?(pr.winner===sel?'beats':'beaten'):'';
+ const say=rel?(rel==='beats'?'The selected mod is used instead of this':'This is used instead of the selected mod'):t;
+ return `<div class="row ${on[id]?'':'off'} ${sel===id?'sel':''} ${picked.size>1&&picked.has(id)?'picked':''} ${rel}" draggable="${!filtering()}" data-id="${esc(id)}">
+ <span class="grip" title="Drag to move">${filtering()?'':'⠿'}</span><span class="pos">${p+1}</span><button class="switch ${on[id]?'on':''}" data-act="toggle" data-v="${esc(id)}" title="Switch ${on[id]?'off':'on'}" aria-label="Switch ${esc(m.folder)} ${on[id]?'off':'on'}"></button>
+ <div class="name" title="${esc(m.folder)}">${esc(m.folder)}${m.version&&!m.folder.toLowerCase().includes(String(m.version).toLowerCase())?`<small>v${esc(m.version)}</small>`:''}${upd(id)?`<button class="upd" data-act="getupd" data-v="${esc(id)}" title="New version on Nexus. Press to get it.">⬆ ${esc(upd(id).version)}</button>`:''}</div>
+ <div class="cat"><span class="chip">${esc(m.category)}</span></div>
+ <div class="say ${rel?(rel==='beats'?'green':'red'):c} ${on[id]&&!allOff?'':'offsay'}" title="${esc(say)}">${esc(say)}</div>
+ <div class="moves">${rowSocial(m)}${!filtering()&&F.beatenBy[id]?.size?`<button class="win" data-act="above" data-v="${esc(id)}" title="Put it above the mods that overwrite it (${esc(list([...F.beatenBy[id]].map(label)))}), so it wins">⇡ Win</button>`:''}<button data-act="up" data-v="${esc(id)}" title="Move up">▲</button><button data-act="down" data-v="${esc(id)}" title="Move down">▼</button></div></div>`}).join('')}
+const size=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
+const allCats=()=>[...new Set([...D.mods.map(m=>m.category),'Audio','Graphics','Gameplay','Interface','Ships & flight','Sky & space','Other'])].sort();
+function viewMods(A){
+ const cats=[...new Set(D.mods.map(m=>m.category))].sort();
+ return `${guide('<b>Higher on the list = stronger.</b> Drag to move. Click a mod to see more: <b style="color:#16744a">green</b> rows lose to it, <b style="color:#b8302a">red</b> rows beat it, and lines on the right join them. Hold Ctrl or Shift to pick several.')}
+ <div class="mbar"><div class="tools"><input type="search" id="q" placeholder="Search your mods…" value="${esc(q)}">
+ ${cats.length>1?`<select id="cat" aria-label="Type"><option value="">All types</option>${cats.map(c=>`<option ${c===cat?'selected':''}>${esc(c)}</option>`).join('')}</select>`:''}
+ <select id="filt" aria-label="Show">${[['','Show all'],['on','Only on'],['off','Only off'],['upd','Only with updates'],['clash','Only with clashes'],['nolink','Only not linked to Nexus'],['issue','Only with warnings']].map(([k,t])=>`<option value="${k}" ${k===filt?'selected':''}>${t}</option>`).join('')}</select>
+ <button data-act="grpnew" title="A heading to keep your list tidy">+ Group</button><button data-act="suggest" title="A simple rule of thumb for the clashes">Auto-arrange</button><button data-act="updates" title="Ask Nexus for newer versions">Check updates</button><button data-act="moremenu" title="More">⋯</button></div>
+ <div id="bulk">${bulkBar()}</div></div>
+<div class="box" id="list">${rows(A)}</div>`}
+function bulkBar(){if(picked.size<2)return '';
+ return `<div class="bulk"><b>${picked.size} picked</b><button class="small" data-act="bon">On</button><button class="small" data-act="boff">Off</button><button class="small" data-act="btop">To top</button><button class="small" data-act="bbot">To bottom</button><button class="small" data-act="bmove">Move…</button><button class="small" data-act="bcopy">Copy…</button>
+ <select id="bgroup"><option value="">Group…</option><option value="__new">New group from these…</option>${seps.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</select><button class="small danger" data-act="bdel">Delete</button><button class="link" data-act="bclear">Clear</button></div>`}
+function clashCard(p){
+ const replaced=p.bad.some(f=>f.type==='replace'),n=p.bad.reduce((n,f)=>n+(f.type==='clash'?f.shared:0),0),key=pkey(p);
+ const how=[replaced?'For a whole file, only one mod\'s version can be used.':'',n?`${n} setting${n>1?'s are':' is'} different. Everything else in both mods still works.`:''].join(' ');
+ const tech=p.bad.slice(0,40).map(f=>`<div style="margin-top:6px"><span class="path">${esc(f.path)}</span>${f.keys.length?`<table><tr><th style="width:46%">Setting</th><th>${esc(label(p.a))}</th><th>${esc(label(p.b))}</th></tr>${f.keys.map(([k,a,b])=>`<tr><td class="path">${esc(k)}</td><td class="${p.winner===p.a?'win':''}">${esc(a)}</td><td class="${p.winner===p.b?'win':''}">${esc(b)}</td></tr>`).join('')}</table>`:''}</div>`).join('');
+ return `<div class="box clash"><h4>${clashSentence(p)}</h4><p>${how}</p><div class="choose">${chooser(p)}<button class="link" data-act="toggle" data-v="${esc(p.loser)}">Switch off ${esc(label(p.loser))}</button></div>
+ <details data-key="${esc(key)}" ${open.has(key)?'open':''}><summary>Technical details</summary>${tech}</details></div>`}
+function viewConflicts(A){
+ const c=clashesOf(A),now=c.filter(p=>!reviewed(p)),done=c.filter(reviewed),fine=A.pairs.filter(p=>p.active&&!p.bad.length);
+ return `<div class="narrow">${guide('A <b>clash</b> means two mods change the same thing, so only one of them can be used for it. This is normal. Pick the one you want, or say you are happy.')}
+ ${now.length?now.map(clashCard).join(''):'<div class="box empty">✓ No clashes waiting for you.</div>'}
+ ${done.length?`<h3 class="sec">You said these are fine (${done.length})</h3>${done.map(clashCard).join('')}`:''}
+ ${fine.length?`<h3 class="sec">Share a file but work together (${fine.length})</h3><div class="box"><details data-key="fine" ${open.has('fine')?'open':''} style="margin:0;padding:8px 13px"><summary>Show them. You do not need to do anything.</summary>${fine.map(p=>`<div style="padding:3px 0">${esc(label(p.a))} + ${esc(label(p.b))}</div>`).join('')}</details></div>`:''}</div>`}
+let setup=null;
+function setupPanel(){
+ if(!setup)return '';
+ const miss=setup.mods.filter(m=>m.state==='missing'),diff=setup.mods.filter(m=>m.state==='version'),have=setup.mods.length-miss.length;
+ const row=m=>`<div class="item"><span class="dot ${m.state==='missing'?'amber':'green'}"></span><div class="txt"><b>${esc(m.folder)}</b>${m.enabled?'':' <span class="chip">off</span>'}<p>${m.state==='missing'?'You do not have it.'+(m.nexus?'':' No Nexus number, so ask your friend where it came from.'):'Their version: '+esc(m.version)+' · yours: '+esc(m.myVersion)}</p></div><div class="acts">${m.nexus?`<button class="small ${m.state==='missing'?'primary':''}" data-act="nexus" data-v="${esc(m.nexus)}">Its Nexus page</button>`:''}</div></div>`;
+ return `<h3 class="sec">Opened setup${setup.made?' from '+esc(setup.made):''}</h3><div class="box"><div class="item"><div class="txt"><b>You have ${have} of its ${setup.mods.length} mods</b><p>${miss.length} missing · ${diff.length} with a different version · ${setup.extra.length} of yours are not in it.</p>${setup.gameBuild&&setup.gameBuild!==setup.myBuild?`<p>It was made on game build ${esc(setup.gameBuild)}; yours is ${esc(setup.myBuild)}.</p>`:''}<label><input type="checkbox" id="sextra"> Switch off my mods that are not in it</label></div><div class="acts"><button class="small primary" data-act="suse" ${have?'':'disabled'}>Use their order</button><button class="small" data-act="sclose">Close</button></div></div>${miss.map(row).join('')}${diff.map(row).join('')}</div>`}
+let dq='';
+const left=j=>{if(!j.speed||!j.total)return '';const t=Math.round((j.total-j.done)/j.speed);return t>90?Math.round(t/60)+' min left':t+' s left'};
+function jobRows(){const real=jobs.filter(j=>j.source!=='test');if(!real.length)return '<div class="empty">Nothing yet. Downloads from Nexus, and new mod files saved to your Downloads folder, appear here.</div>';
+ return [...real].reverse().map(j=>{const pc=j.total?Math.min(100,Math.round(j.done*100/j.total)):0,go=j.state==='downloading';
+  const say=j.installed?'Installed: '+j.installed:j.state==='asking'?'Waiting for you to start it':go?`Downloading ${pc}% · ${size(j.done)} of ${j.total?size(j.total):'?'} · ${size(j.speed)}/s · ${left(j)}`:j.state==='failed'?'Failed: '+j.error:j.handled?'Done':'Ready to install';
+  return `<div class="jt">${j.picture?`<img class="hero" style="margin:0" src="${esc(j.picture)}" alt="" referrerpolicy="no-referrer">`:'<span class="noimg" style="display:block"></span>'}<div style="min-width:0"><b>${esc(j.name)}</b> <span class="chip">${j.source==='folder'?'found in Downloads':'from Nexus'}</span><p>${[j.version&&'v'+j.version,j.mod&&'Nexus no. '+j.mod,!go&&j.total?size(j.total):'',new Date(j.time*1000).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),j.file].filter(Boolean).map(esc).join(' · ')}</p><p class="${j.state==='failed'?'say red':j.state==='ready'&&!j.handled?'say amber':''}" style="white-space:normal">${esc(say)}</p>${go?`<div class="prog"><i style="width:${pc}%"></i></div>`:''}</div>
+  <div class="acts">${go?`<button class="small danger" data-act="jobcancel" data-v="${j.id}">Cancel</button>`:''}${j.state==='ready'?`<button class="small ${j.handled?'':'primary'}" data-act="jobinstall" data-v="${esc(j.file)}" data-w="${j.id}">${j.handled?'Install again':'Install'}</button>`:''}${j.state==='failed'?`<button class="small primary" data-act="jobretry" data-v="${j.id}">Try again</button>`:''}${j.mod?`<button class="small" data-act="nxopen" data-v="${j.mod}">Info</button>`:''}${j.state==='ready'&&j.file&&!j.installed?`<button class="small danger" data-act="jobdelete" data-v="${j.id}">Delete file</button>`:''}${go?'':`<button class="small" data-act="jobhide" data-v="${j.id}">Clear</button>`}</div></div>`}).join('')}
+const stripJobs=()=>jobs.filter(j=>j.source!=='test'&&!j.installed&&['downloading','asking','failed'].includes(j.state));
+function dlStrip(){const list=stripJobs();if(!list.length)return '';
+ return `<h3 class="sec" style="margin-top:0">Downloading now</h3><div class="box" style="margin-bottom:10px">${[...list].reverse().map(j=>{const pc=j.total?Math.min(100,Math.round(j.done*100/j.total)):0,go=j.state==='downloading';
+  const say=j.state==='asking'?'Starting…':go?`Downloading ${pc}% · ${size(j.done)} of ${j.total?size(j.total):'?'} · ${size(j.speed)}/s · ${left(j)}`:j.state==='failed'?'Failed: '+j.error:'Downloaded. Ready to install.';
+  return `<div class="jt" style="grid-template-columns:minmax(0,1fr) auto"><div style="min-width:0"><b>${esc(j.name)}</b>${j.version?' <span class="chip">v'+esc(j.version)+'</span>':''}<p class="${j.state==='failed'?'say red':j.state==='ready'?'say amber':''}" style="white-space:normal">${esc(say)}</p>${go?`<div class="prog"><i style="width:${pc}%"></i></div>`:''}</div><div class="acts">${go?`<button class="small danger" data-act="jobcancel" data-v="${j.id}">Cancel</button>`:''}${j.state==='ready'?`<button class="small primary" data-act="jobinstall" data-v="${esc(j.file)}" data-w="${j.id}">Install</button><button class="small danger" data-act="jobdelete" data-v="${j.id}">Delete</button><button class="small" data-act="jobhide" data-v="${j.id}">Later</button>`:''}${j.state==='failed'?`<button class="small primary" data-act="jobretry" data-v="${j.id}">Try again</button><button class="small" data-act="jobhide" data-v="${j.id}">Clear</button>`:''}</div></div>`}).join('')}</div>`}
+function dlRows(){if(!dl)return '<div class="empty">Looking…</div>';
+ const list=dl.files.filter(f=>!dq||(f.name+' '+f.file).toLowerCase().includes(dq.toLowerCase()));
+ if(!list.length)return '<div class="empty">No .zip, .7z or .rar files found.</div>';
+ return `<table class="dl"><tr><th>Name</th><th style="width:74px">Version</th><th style="width:72px">Size</th><th style="width:88px">Date</th><th style="width:96px">Status</th><th style="width:210px"></th></tr>${list.map(f=>`<tr><td title="${esc(f.file)}"><b>${esc(f.name)}</b></td><td>${esc(f.version||'–')}</td><td>${size(f.size)}</td><td>${new Date(f.time*1000).toLocaleDateString('en-GB')}</td><td>${f.installed?'<span class="chip">Installed</span>':'Not installed'}</td><td><div class="acts"><button class="small ${f.installed?'':'primary'}" data-act="dlinstall" data-v="${esc(f.file)}">Install</button>${f.nexus?`<button class="small" data-act="nxopen" data-v="${esc(f.nexus)}">Info</button>`:''}<button class="small danger" data-act="dldelete" data-v="${esc(f.file)}">Delete</button></div></td></tr>`).join('')}</table>`}
+function viewInstall(){
+ return `<div class="narrow">${dlStrip()}${NX&&NX.connected&&NX.handler!=='on'&&NX.handler!=='unsupported'?'<div class="banner" style="border-radius:8px;margin-bottom:8px">The “Mod Manager Download” button does not send mods here yet. <button class="small" data-act="tab" data-v="account">Set it up</button></div>':''}
+ <div class="drop" id="drop" style="padding:12px"><b>Drop a mod file here</b> &nbsp;or&nbsp; <button class="small" data-act="pick">Choose a file…</button> &nbsp;or&nbsp; <button class="small" data-act="pastelink">Paste a Nexus download link…</button></div>
+ <h3 class="sec" style="margin-top:0">All mod files in your Downloads</h3>
+ <div class="tools"><input type="search" id="dq" placeholder="Search downloaded files…" value="${esc(dq)}"><button data-act="dlopen">Open folder</button></div><div class="box" id="dllist">${dlRows()}</div>
+ <div class="tools"><span style="color:var(--soft)">Downloads folder:</span><input id="dlpath" type="text" style="flex:1" value="${esc(dl?.folder||'')}"><button data-act="dlfolder">Use this folder</button></div></div>`}
+function fileRows(){
+ const list=D.targets.filter(([t,u])=>(!fshared||u.length>1)&&(!fq||(t+' '+u.map(x=>label(x[0])).join(' ')).toLowerCase().includes(fq.toLowerCase())));
+ if(!list.length)return '<div class="empty">Nothing found.</div>';
+ const rep={};
+ return list.slice(0,400).map(([t,u])=>{
+  const act=u.filter(x=>on[x[0]]&&!allOff).sort((a,b)=>rank(a[0])-rank(b[0]));
+  const whole=act.filter(x=>x[1]==='replace'),patch=act.filter(x=>x[1]==='patch');
+  let who=!act.length?'Nobody (switched off)':[whole.length?'File from <b>'+esc(label(whole[0][0]))+'</b>':'',patch.length?'Changes added by <b>'+patch.map(x=>esc(label(x[0]))).join(', ')+'</b>':''].filter(Boolean).join(' · ');
+  const others=whole.slice(1).map(x=>label(x[0]));
+  return `<div class="item" style="padding:5px 12px"><div class="txt"><span class="path">${esc(t)}</span><p>${who}${others.length?' · not used: '+others.map(esc).join(', '):''}</p></div></div>`}).join('')+(list.length>400?`<div class="empty">Showing 400 of ${list.length}. Search to narrow it down.</div>`:'')}
+function viewFiles(){return `<div class="narrow">${guide('Every game file your mods touch, and which mod the game takes it from.')}
+ <div class="tools"><input type="search" id="fq" placeholder="Search file or mod name…" value="${esc(fq)}"><label><input type="checkbox" id="fshared" ${fshared?'checked':''}> Only files used by 2 or more mods</label></div><div class="box" id="flist">${fileRows()}</div></div>`}
+/* ---------- Nexus ---------- */
+let NX=null,nxList=null,nxKind='latest_added',nxQ='',nxModView=null,nxLoading='',linking=null,jobs=[],panelW=0,ptab='info',info={},testing='';
+const upd=id=>{const u=NX?.updates?.[id],m=mod(id);return u&&m&&u.had===m.version+'|'+m.stamp?u:null};
+const updates=()=>D.mods.filter(m=>upd(m.id)).map(m=>m.id);
+const busy=()=>jobs.filter(j=>j.source!=='test'&&!j.installed&&(j.state==='downloading'||j.state==='asking'||(j.state==='ready'&&!j.handled))).length;
+function headBar(){const d=jobs.find(j=>j.state==='downloading'),n=updates().length;
+ const who=NX?.connected?esc(NX.name):'',init=who?who[0].toUpperCase():'?';
+ $('#head').innerHTML=`${d?`<button class="sbtn" data-act="tab" data-v="install" title="Downloading"><span>⬇</span><span class="lbl">${d.total?Math.round(d.done*100/d.total)+'%':size(d.done)}</span></button>`:''}${n?`<button class="sbtn upd" data-act="showupd" title="${n} mod update${n>1?'s':''} on Nexus"><span>⬆</span><span class="lbl">${n} update${n>1?'s':''}</span></button>`:''}<button class="acct" data-act="tab" data-v="account" title="Your Nexus account"><span class="av">${init}</span><span class="who lbl"><b>${who||'Connect Nexus'}</b><small>${NX?.connected?(NX.premium?'Premium':'Free account'):'to see updates and download'}</small></span></button>`}
+function accountBox(){
+ if(!NX)return '<div class="box empty">Looking…</div>';
+ const h=NX.handler;
+ const button=h==='unsupported'?'':`<div class="item"><span class="dot ${h==='on'?'green':'amber'}"></span><div class="txt"><b>“Mod Manager Download” button: ${h==='on'?'Windows sends mods here':h==='other'?'sends mods to another program':'not set up'}</b><p>${h==='on'?'Links for other games still go to the program that had them before.':'This changes one Windows setting for your user. Links for other games are passed on to the old program.'}${NX.lastLink?' Last link received: '+new Date(NX.lastLink*1000).toLocaleString('en-GB'):' No link has been received yet.'}</p></div><div class="acts"><button class="small ${h==='on'?'':'primary'}" data-act="handler" data-v="${h==='on'?'':'1'}">${h==='on'?'Turn off':'Turn on'}</button></div></div>
+ ${h==='on'?`<div class="item"><span class="dot ${NX.autolaunch?'green':'amber'}"></span><div class="txt"><b>Stop your browser asking “Open GA Mod Manager?”</b><p>${NX.autolaunch?'On for Edge, Chrome, Brave, Vivaldi and Chromium: nexusmods.com opens the manager without asking. They may say “managed by your organization”; that is this setting. Restart the browser once.':'Works for Edge, Chrome, Brave, Vivaldi and Chromium, and only for nexusmods.com. Other browsers (Firefox, LibreWolf, Opera and others) have no such setting: tick “Always” in their question once.'}</p></div><div class="acts"><button class="small ${NX.autolaunch?'':'primary'}" data-act="autolaunch" data-v="${NX.autolaunch?'':'1'}">${NX.autolaunch?'Turn off':'Turn on'}</button></div></div>`:''}
+ ${h==='on'?`<div class="item"><div class="txt"><b>Check that your browser really sends mods here</b><p>Your browser can remember another program and skip the Windows setting. ${testing==='wait'?'<b>Waiting… press the link on the page that opened.</b>':testing==='ok'?'<b style="color:var(--green)">✓ It works.</b>':testing==='no'?'<b style="color:var(--red)">Nothing arrived.</b> In LibreWolf or Firefox: Settings → General → Applications → search “nxm” → set it to “Always ask”. Then test again and pick GA Mod Manager (a plain-folder copy shows Python).':''}</p></div><div class="acts"><button class="small primary" data-act="linktest">Test in my browser</button></div></div>`:''}`;
+ if(!NX.connected)return `<div class="box" style="padding:12px 16px"><b>Connect your Nexus account</b><ol style="margin:6px 0 10px;padding-left:20px"><li>Press <button class="small" data-act="keypage">Open my Nexus API page</button> and sign in there.</li><li>At the bottom, find <b>Personal API Key</b> (create it if empty) and copy it.</li><li>Paste it here and press Connect.</li></ol><div class="tools" style="margin:0"><input id="nxkey" type="password" autocomplete="off" placeholder="Paste your Personal API Key" style="flex:1"><button class="primary" data-act="nxconnect">Connect</button></div><p style="color:var(--soft);margin:8px 0 0">The key stays on this PC, locked to your Windows user, and is only sent to Nexus. Never share it.</p></div>`;
+ return `<div class="box"><div class="item"><span class="dot green"></span><div class="txt"><b>Connected as ${esc(NX.name)}</b> <span class="chip">${NX.premium?'Premium':'Free account'}</span><p>${NX.premium?'Mods download and install straight from the manager.':'With a free account you press the download button on the Nexus page; the mod then arrives here.'}</p></div><div class="acts"><button class="small" data-act="nxdisconnect">Disconnect</button></div></div>${button}</div>`}
+function viewAccount(){return `<div class="narrow">${guide('Your Nexus Mods account and download settings.')}${accountBox()}</div>`}
+const day=v=>{if(!v)return '';const d=new Date(typeof v==='number'?v*1000:v);return isNaN(d)?'':d.toLocaleDateString('en-GB')};
+function nxCards(){
+ if(nxLoading)return `<div class="box empty">${esc(nxLoading)}</div>`;
+ if(!nxList)return '';
+ if(!nxList.length)return '<div class="box empty">Nothing found.</div>';
+ const have=new Set(D.mods.map(m=>m.nexus).filter(Boolean));
+ return `<div class="box">${nxList.map(m=>`<div class="item nxm ${nxModView?.mod.id===m.id?'on':''}" data-act="nxopen" data-v="${m.id}">${m.picture?`<img src="${esc(m.picture)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span class="noimg"></span>'}<div class="txt"><b>${esc(m.name)}</b>${have.has(String(m.id))?' <span class="chip">you have it</span>':''}<p>${[m.author&&'by '+m.author,m.version&&'v'+m.version,nxKind==='latest_updated'?day(m.updated)&&'updated '+day(m.updated):day(m.added)&&'added '+day(m.added),m.likes!=null&&m.likes+' likes'].filter(Boolean).map(esc).join(' · ')}</p><p class="two">${esc(m.summary)}</p></div></div>`).join('')}</div>`}
+function viewNexus(){
+ if(!NX?.connected)return `<div class="narrow">${guide('Connect your <b>Nexus Mods</b> account to search No Man\'s Sky mods here.')}${accountBox()}</div>`;
+ return `<div class="narrow"><div class="tools"><input type="search" id="nxq" placeholder="Search No Man's Sky mods…" value="${esc(nxQ)}" style="flex:1"><button class="primary" data-act="nxsearch">Search</button><button data-act="nxsite" title="Search on the Nexus website">Website</button></div>
+ ${linking?`<div class="banner" style="border-radius:8px;margin-bottom:8px">Finding “${esc(label(linking))}”. Click the right result, then press “This is my…” on the right. <button class="link" data-act="nxunlink">Stop</button></div>`:''}${nxCards()}</div>`}
+async function nxFetch(msg,fn){nxLoading=msg;nxList=null;render();try{nxList=(await fn()).mods}finally{nxLoading='';render()}}
+/* pages that can show a Nexus mod in the right panel */
+const SIDE=['mods','nexus','install','updates'];
+const nxSearch=()=>{nxKind='search';return nxFetch('Searching…',()=>call('nx-search',{q:nxQ}))};
+async function nxEnter(){NX=await call('nx-status');render()}
+async function installJob(file,id){
+ const j=jobs.find(x=>x.id===id),had=j?D.mods.filter(m=>m.nexus===String(j.mod)&&(!m.base||m.base===squash(j.name))).map(m=>m.id):[];
+ await call('nx-handled',{job:id});if(j)j.handled=true;
+ const got=await dlInstall(file,false);if(!got)return;
+ const left=had.filter(i=>mod(i)&&!got.some(n=>n.toUpperCase()===i));
+ if(left.length&&await ask('Remove the older folder?',`<p>You also have <b>${left.map(i=>esc(label(i))).join(', ')}</b> from the same Nexus page.</p><p>Remove it if the new one replaces it. Keep it if it is a different part of the mod. Removed mods can be brought back from Backups.</p>`,'Remove old')){for(const i of left)await call('remove',{mod:i});await load(true)}
+}
+let polling=false,first=true;const seenDone=new Set(),seenReady=new Set();
+const squash=n=>n.toLowerCase().replace(/\bv?\d+(\.\d+)+[a-z]?\b|[ _\-]v\d+\b(?!\.\d)/g,' ').replace(/[^a-z0-9]/g,'');
+async function nxPoll(){
+ if(!D||D.needGame||polling)return;polling=true;
+ try{
+  const r=await call('nx-poll'),before=JSON.stringify(jobs);jobs=r.jobs;
+  r.problems.forEach(p=>toast(p,true));
+  const changed=before!==JSON.stringify(jobs);
+  const got=jobs.filter(j=>j.installed&&!seenDone.has(j.id));got.forEach(j=>seenDone.add(j.id));
+  if(got.length&&!first){await load(true);toast('Installed: '+got.map(j=>j.installed).join(', ')+'. It is in “My mods”.')}
+  const fresh=jobs.filter(j=>j.state==='ready'&&!j.handled&&!j.installed&&!seenReady.has(j.id));fresh.forEach(j=>seenReady.add(j.id));
+  if(fresh.length&&!first&&!OPT.autoinstall)toast('Downloaded: '+fresh.map(j=>j.name).join(', ')+'. Press Install on the Downloads list.');
+  first=false;
+  if(changed){if(tab==='nexus'&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName))render();if(tab==='install'){if(!jobs.some(j=>j.state==='downloading'))dl=await call('downloads');if(!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName))render()}tabBar();headBar()}
+  const next=OPT.autoinstall?jobs.find(j=>j.state==='ready'&&!j.handled):null;
+  if(next&&!running&&!$('#dlg').open){try{await installJob(next.file,next.id)}catch(e){toast(e.message,true)}}
+ }catch(e){}finally{polling=false}
+}
+setInterval(nxPoll,2000);
+
+function viewProfiles(){const names=Object.keys(profiles).sort();
+ return `<div class="narrow">${guide('A <b>saved setup</b> remembers which mods are on and their order, so you can switch back and forth.')}
+ <div class="box"><div class="item"><div class="txt"><b>Share your setup</b><p>Makes one small file with your mod names, order, on/off, versions and Nexus numbers. No mod files, notes or account details.</p></div><div class="acts"><button class="small primary" data-act="sexport">Save setup file</button><button class="small" data-act="sopen">Open a friend's file…</button></div></div></div><input type="file" id="sfile" accept=".json" hidden>
+ ${setupPanel()}<h3 class="sec">Your own saved setups</h3>
+ <div class="tools"><input id="pname" type="text" placeholder="Name this setup, e.g. Screenshots" style="flex:1" maxlength="60"><button class="primary" data-act="psave">Save current setup</button></div>
+ <div class="box">${names.length?names.map(n=>`<div class="item"><div class="txt"><b>${esc(n)}</b><p>${profiles[n].order.filter(o=>o.enabled).length} of ${profiles[n].order.length} mods on · ${esc(profiles[n].saved)}</p></div><div class="acts"><button class="small" data-act="pload" data-v="${esc(n)}">Use</button><button class="small danger" data-act="pdel" data-v="${esc(n)}">Delete</button></div></div>`).join(''):'<div class="empty">No saved setups yet.</div>'}</div></div>`}
+function viewHistory(){
+ const when=n=>n.slice(0,10)+' at '+n.slice(11,19).replace(/-/g,':');
+ return `<div class="narrow">${guide('Made a mistake? Go back to an earlier mod order, or bring back a removed mod.')}
+ ${hist.copies.length?`<h3 class="sec">Your mod copies</h3><div class="box">${hist.copies.map(r=>`<div class="item"><div class="txt"><b>${esc(r.folder)}</b><p>Copy made ${esc(r.slot.slice(0,4)+'-'+r.slot.slice(4,6)+'-'+r.slot.slice(6,8)+' '+r.slot.slice(9,11)+':'+r.slot.slice(11,13))}</p></div><div class="acts"><button class="small" data-act="usecopy" data-v="${esc(r.folder)}" data-w="${esc(r.slot)}">Use this copy</button></div></div>`).join('')}</div>`:''}
+ <h3 class="sec">Removed mods</h3><div class="box">${hist.removed.length?hist.removed.map(r=>`<div class="item"><div class="txt"><b>${esc(r.folder)}</b></div><div class="acts"><button class="small" data-act="restoremod" data-v="${esc(r.folder)}" data-w="${esc(r.slot)}">Bring back</button></div></div>`).join(''):'<div class="empty">Nothing removed.</div>'}</div>
+ <h3 class="sec">Earlier mod orders (saved automatically)</h3><div class="box">${hist.backups.length?hist.backups.map(b=>`<div class="item"><div class="txt"><b>${esc(when(b.name))}</b><p>${b.reason.startsWith('before restoring')?'Saved before going back to an older order':'Saved just before a change'}</p></div><div class="acts"><button class="small" data-act="restore" data-v="${esc(b.name)}">Go back to this</button></div></div>`).join(''):'<div class="empty">Nothing yet.</div>'}</div></div>`}
+function detail(A){
+ const a=$('#detail');
+ const show=tab==='mods'||(SIDE.includes(tab)&&tab!=='mods'&&!!(nxModView||nxLoading==='Opening…'));
+ a.hidden=!show;$('#resizer').hidden=!show;if(!show){a.dataset.id='';return}
+ const typing=['note','iver','inex'].includes(document.activeElement?.id);
+ if(tab!=='mods'||(nxModView&&nxModView.from===tab)){a.dataset.id='';a.innerHTML=nxPanel();return}
+ if(!sel||!mod(sel)){a.dataset.id='';a.innerHTML='<div class="pb"><div class="empty">Click a mod to see everything about it here.</div></div>';return}
+ if(typing&&a.dataset.id===sel)return;
+ const same=a.dataset.id===sel,scroll=same?a.querySelector('.pb')?.scrollTop:0;a.dataset.id=sel;
+ const m=mod(sel),ps=A.pairs.filter(p=>(p.a===sel||p.b===sel)&&p.active),bad=ps.filter(p=>p.bad.length),good=ps.filter(p=>!p.bad.length),iss=D.issues.filter(x=>x.mod===sel),[c,t]=status(A,sel),u=upd(sel),nm=m.nexus?info[m.nexus]:null;
+ if(m.nexus&&NX?.connected&&info[m.nexus]===undefined){info[m.nexus]=null;const id=m.nexus;call('nx-mod',{id}).then(r=>{info[id]=r;render()}).catch(()=>{})}
+ const fact=(k,v)=>`<div><small>${k}</small><b>${v}</b></div>`;
+ const pages={info:`${nm?.mod.picture?`<img class="hero" src="${esc(nm.mod.picture)}" alt="" referrerpolicy="no-referrer">`:''}
+  ${u?`<div class="card new"><h4>New version: ${esc(u.version)}</h4><p>${esc(u.name)} — you have ${esc(m.version||'an older one')}.</p><button class="primary" data-act="getupd" data-v="${esc(sel)}">Get the new version</button></div>`:''}
+  <div class="card"><div class="facts">${fact('Version',esc(m.version||'–'))}${fact('Place in order',(rank(sel)+1)+' of '+order.length)}${fact('Type',esc(m.category))}${fact('Size',size(m.size))}${fact('Files',m.fileCount)}${fact('Added',esc(m.installed||day(m.modified)||'–'))}${nm?.mod.author?fact('Made by',esc(nm.mod.author)):''}${fact('Nexus no.',esc(m.nexus||'–'))}</div></div>
+  ${nm?.mod.summary||m.description?`<div class="card"><h4>About</h4><p>${esc(nm?.mod.summary||m.description.slice(0,300))}</p></div>`:''}
+  ${iss.length?`<div class="card"><h4>Warnings and notes</h4>${iss.map(x=>`<p><b>${esc(x.title)}.</b> ${esc(x.detail)}</p>${x.fix?.startsWith('helper:')?'<button class="small" data-act="tab" data-v="links">Helper details</button>':''}`).join('')}</div>`:''}
+  <div class="card"><h4>Order</h4><div class="tools" style="margin:0"><button class="small" data-act="top" data-v="${esc(sel)}">To top</button><button class="small" data-act="bottom" data-v="${esc(sel)}">To bottom</button><label>Place <input id="posn" type="number" min="1" max="${order.length}" value="${rank(sel)+1}" style="width:66px;padding:2px 6px"></label></div>${(()=>{const F=fights(analyse()),w=[...(F.beatenBy[sel]||[])],l=[...(F.beats[sel]||[])];return (w.length?`<p style="margin:8px 0 3px"><b>Overwritten by:</b> ${esc(list(w.map(label)))}</p><div class="tools" style="margin:0"><button class="small win" data-act="above" data-v="${esc(sel)}">⇡ Put above them</button><button class="small" data-act="pickwin" data-v="${esc(sel)}">Pick them</button></div>`:'')+(l.length?`<p style="margin:8px 0 3px"><b>Overwrites:</b> ${esc(list(l.map(label)))}</p><div class="tools" style="margin:0"><button class="small" data-act="below" data-v="${esc(sel)}">⇣ Put under them</button><button class="small" data-act="pickbeaten" data-v="${esc(sel)}">Pick them</button></div>`:'')})()}</div>
+  <div class="card"><h4>Actions</h4><div class="tools" style="margin:0"><button class="small" data-act="openmod" data-v="${esc(sel)}">Open folder</button><button class="small" data-act="rename" data-v="${esc(sel)}">Rename</button><button class="small" data-act="copymod" data-v="${esc(sel)}">Make a copy</button>${m.nexus?`<button class="small" data-act="nxopen" data-v="${esc(m.nexus)}">Files on Nexus</button><button class="small" data-act="nexus" data-v="${esc(m.nexus)}">Web page</button>`:`<button class="small" data-act="nxfind" data-v="${esc(sel)}">Find on Nexus</button>`}<button class="small danger" data-act="remove" data-v="${esc(sel)}">Remove</button></div></div>
+  <div class="card"><h4>Edit details</h4><div class="fields"><label for="icat">Type</label><select id="icat"><option value="">Automatic (${esc(m.autoCategory)})</option>${allCats().map(c=>`<option ${c===m.ownCategory?'selected':''}>${esc(c)}</option>`).join('')}</select><label for="iver">Version</label><input id="iver" value="${esc(m.version)}" maxlength="30"><label for="inex">Nexus no.</label><input id="inex" value="${esc(m.nexus)}" placeholder="number or page address"></div></div>`,
+ clash:`${bad.length?bad.map(p=>`<div class="card"><p>${clashSentence(p)}</p><div class="choose">${chooser(p)}</div></div>`).join(''):'<div class="card">✓ No clashes for this mod.</div>'}${good.length?`<div class="card"><h4>Shares files and works together with</h4><p>${good.map(p=>esc(label(p.a===sel?p.b:p.a))).join('<br>')}</p></div>`:''}`,
+ files:`<p style="margin-top:0;color:var(--soft)">“Hide” turns off one file without deleting it.</p><div class="files path">${m.files.slice(0,400).map(f=>{const h=f.toLowerCase().endsWith('.hidden');return `<div class="fl ${h?'hid':''}"><span>${esc(h?f.slice(0,-7):f)}</span><button class="small" data-act="${h?'unhide':'hidefile'}" data-v="${esc(f)}">${h?'Show':'Hide'}</button></div>`}).join('')}${m.fileCount>400?'…':''}</div>`,
+ notes:`<div class="card"><h4>My note</h4><textarea id="note" style="min-height:180px" placeholder="Write anything to remember…">${esc(m.note)}</textarea></div>`};
+ a.innerHTML=`<div class="ph"><h2>${esc(m.folder)}</h2><div class="line"><button class="switch ${on[sel]?'on':''}" data-act="toggle" data-v="${esc(sel)}" aria-label="Switch on or off"></button><span class="pill ${c}">${esc(t||(on[sel]?'Switched on':'Switched off'))}</span><button class="small" data-act="wider" title="Make this window bigger or smaller">⇔</button></div>${social(m.nexus,nm?.mod.likes)}
+ <div class="pt">${[['info','Overview'],['clash','Clashes'+(bad.length?' ('+bad.length+')':'')],['files','Files ('+m.fileCount+')'],['notes','Notes'+(m.note?' •':'')]].map(([k,v])=>`<button class="${ptab===k?'on':''}" data-act="ptab" data-v="${k}">${v}</button>`).join('')}</div></div><div class="pb">${pages[ptab]}</div>`;
+ a.querySelector('.pb').scrollTop=scroll||0}
+const isE=n=>NX?.social?.endorsed.includes(String(n)),isT=n=>NX?.social?.tracked.includes(String(n));
+function social(n,likes){if(!NX?.connected||!n)return '';
+ return `<div class="soc"><button class="${isE(n)?'chosen':''}" data-act="endorse" data-v="${n}" title="${isE(n)?'You endorsed this. Press to take it back.':'Endorse this mod on Nexus'}">👍 ${isE(n)?'Endorsed':'Endorse'}${likes!=null?' · '+likes:''}</button><button class="${isT(n)?'chosen':''}" data-act="track" data-v="${n}" title="Tracked mods are listed on your Nexus account">${isT(n)?'★ Tracking':'☆ Track'}</button><button data-act="vote" data-v="${n}" title="Voting is only possible on the website">Vote ↗</button></div>`}
+function rowSocial(m){if(!NX?.connected)return '';if(!m.nexus)return '<span class="rs"></span>';
+ return `<span class="rs"><button class="${isE(m.nexus)?'e':''}" data-act="endorse" data-v="${m.nexus}" title="${isE(m.nexus)?'Endorsed':'Endorse'}">👍</button><button class="${isT(m.nexus)?'t':''}" data-act="track" data-v="${m.nexus}" title="${isT(m.nexus)?'Tracking':'Track'}">${isT(m.nexus)?'★':'☆'}</button></span>`}
+/* ---------- the game ---------- */
+let G=null,found=null;
+function gamePicker(){
+ if(found===null){found=[];call('game-find').then(r=>{found=r.found;render()}).catch(()=>{})}
+ return `${found.length?`<div class="box">${found.map(([store,p])=>`<div class="item"><div class="txt"><b>${esc(store)}</b><p class="path">${esc(p)}</p></div><div class="acts">${G&&p===G.path?'<span class="chip">in use</span>':`<button class="small primary" data-act="usegame" data-v="${esc(p)}">Use this one</button>`}</div></div>`).join('')}</div>`:''}
+ <div class="tools"><input id="gp" type="text" style="flex:1" placeholder="Paste the game folder, for example D:\\SteamLibrary\\steamapps\\common\\No Man's Sky" value="${esc(D.needGame?'':G?.path||'')}"><button data-act="browse">Browse…</button><button class="primary" data-act="setgame">Use this folder</button></div>`}
+const gb=b=>b>1073741824?(b/1073741824).toFixed(1)+' GB':b?size(b):'–';
+function reportBox(){return `<div class="box"><div class="item"><div class="txt"><b>Make a problem report</b><p>One zip with your mod list, warnings and logs, to send to whoever is helping you. Your Nexus key is never included, and nothing is sent anywhere.</p></div><div class="acts"><button class="small primary" data-act="report">Make report</button></div></div></div>`}
+let UP=null,upLater=false;
+const upText=()=>!UP?'':UP.state==='new'?`Version ${esc(UP.version)} is out.`:UP.state==='current'?'You have the newest version.':UP.state==='none'?'No released version was found yet.':'Could not reach GitHub. Check your internet.';
+function upButtons(){return `<button class="small" data-act="uppage">See what's new</button>${UP.asset&&UP.windows?' <button class="small primary" data-act="upinstall">Update now</button>':''}`}
+async function checkSelf(force){UP=await call('up-check',{force});if(D&&!D.needGame)render()}
+
+/* ---------- Guide: a checklist that ticks itself, then plain steps ---------- */
+function guideChecks(){
+ const hasList=!D.issues.some(x=>x.title==='Start the game once first');
+ return [
+  {id:'game',ok:!!G?.path,t:'The game is found',d:G?.path?esc(G.path):'Choose the No Man\'s Sky folder in Settings.',btn:['Settings','tab','game']},
+  {id:'first',ok:hasList,t:'The game has made its mod list',d:hasList?'Done.':'Start No Man\'s Sky once, wait for the main menu, close it, then press Refresh. If the list is still empty, install a mod first and start the game once more.',btn:hasList?null:['▶ Play','play','']},
+  {id:'zip',ok:G?G.sevenZip:true,t:'7-Zip is installed (only for .7z and .rar mods)',d:G&&G.sevenZip?'Found.':'Most mods are .zip and need nothing. For .7z or .rar files, install the free 7-Zip from 7-zip.org.',btn:G&&G.sevenZip?null:['7-zip.org','openurl','https://www.7-zip.org/'],optional:true},
+  {id:'nx',ok:!!NX?.connected,t:'Your Nexus account is connected',d:NX?.connected?'Connected as '+esc(NX.name)+'.':'Needed for the download button, mod updates and endorsing. It is free.',btn:NX?.connected?null:['Connect','tab','account']},
+  {id:'btn',ok:NX?.handler==='on',t:'The “Mod Manager Download” button sends mods here',d:NX?.handler==='on'?'On.':'Press Turn on in Account. Windows then opens this manager when you press that button on Nexus.',btn:NX?.handler==='on'||NX?.handler==='unsupported'?null:['Account','tab','account']},
+  {id:'ask',ok:!!NX?.autolaunch,t:'Your browser does not ask “Open GA Mod Manager?” every time',d:NX?.autolaunch?'On for Edge, Chrome, Brave, Vivaldi and Chromium.':'Optional. Turn it on in Account (Edge, Chrome, Brave, Vivaldi, Chromium). In any other browser, tick “Always” in its question once.',btn:NX?.autolaunch||NX?.handler!=='on'?null:['Account','tab','account'],optional:true},
+  {id:'mod',ok:D.mods.length>0,t:'You have installed a mod',d:D.mods.length?D.mods.length+' mod'+(D.mods.length>1?'s':'')+' in your list.':'Download one from Nexus and press Install in Downloads.',btn:D.mods.length?null:['Downloads','tab','install']},
+ ]}
+function viewGuide(){
+ const L=guideChecks(),req=L.filter(c=>!c.optional),done=req.filter(c=>c.ok).length,pc=Math.round(done*100/req.length);
+ const go=(a,v)=>`<button class="small" data-act="${a}"${v?` data-v="${esc(v)}"`:''}>`;
+ const step=(id,n,title,body,open)=>`<details class="gstep" id="g-${id}" ${open?'open':''}><summary><span class="gn">${n}</span><span class="gt">${title}</span></summary><div class="gbody">${body}</div></details>`;
+ const tip=t=>`<div class="gtip">${t}</div>`;
+ const keys=[['Ctrl + S','Save to game'],['Ctrl + Z','Undo the last move'],['Ctrl + A','Pick every mod'],['Ctrl or Shift + click','Pick several mods'],['Space','Switch the selected mod on or off'],['↑ ↓','Move the selection'],['Ctrl + ↑ ↓','Move the selected mod in the order'],['Delete','Delete the picked mods (it asks first)'],['/','Jump to search'],['Right-click','Menu on mods, groups, empty space']];
+ return `<div class="narrow gdoc">
+ <div class="ghero"><div><h2>Welcome to GA Mod Manager</h2><p>It puts your No Man's Sky mods in order, shows which ones clash, and downloads and updates them from Nexus. <b>Nothing changes in your game until you press “Save to game”.</b></p></div><div class="gring" style="--p:${pc}"><b>${done}/${req.length}</b><small>done</small></div></div>
+ <h3 class="sec" style="margin-top:0">Your setup checklist</h3>
+ <div class="box">${L.map(c=>`<div class="item"><span class="gdot ${c.ok?'ok':c.optional?'opt':''}">${c.ok?'✓':c.optional?'–':'!'}</span><div class="txt"><b>${c.t}</b>${c.optional&&!c.ok?' <span class="chip">optional</span>':''}<p>${c.d}</p></div><div class="acts">${c.btn?`<button class="small ${c.optional?'':'primary'}" data-act="${c.btn[1]}"${c.btn[2]?` data-v="${esc(c.btn[2])}"`:''}>${c.btn[0]}</button>`:''}</div></div>`).join('')}</div>
+ <h3 class="sec">Step by step</h3>
+ ${step('s1',1,'Know the three ideas',`<p><b>Order matters.</b> Mods are listed from strongest (top) to weakest (bottom). When two mods change the same thing, the one higher up is used.</p><p><b>A clash is normal.</b> It only means two mods change the same thing. Click a mod: <b style="color:var(--green)">green</b> rows lose to it, <b style="color:var(--red)">red</b> rows beat it. The <b>⇡ Win</b> button puts a mod above the mods that overwrite it.</p><p><b>Nothing is final until you save.</b> Every change waits in the “Not saved yet” box in the left bar. Press <b>Save to game</b> to keep it, or <b>Cancel changes</b> to go back.</p>`,true)}
+ ${step('s2',2,'Check your game folder',`<p>The manager looks for No Man's Sky in Steam, GOG and Xbox folders by itself. If the path in <b>Settings</b> is wrong, open “Something wrong, or another copy of the game” at the bottom of that page.</p><p>The game must have been started <b>once</b> so it can make its mod list. If you see “Start the game once first”, press <b>▶ Play</b>, wait for the main menu, close the game, then press <b>⟳ Refresh</b>. If the game says the list has no entries, install a mod first (steps 5 and 6) and start the game once more with it.</p><p>${go('tab','game')}Open Settings</button></p>`)}
+ ${step('s3',3,'Connect your Nexus account',`<ol><li>Open the <b>account</b> card at the bottom of the left bar.</li><li>Press <b>Open my Nexus API page</b> and sign in on Nexus.</li><li>At the bottom of that page find <b>Personal API Key</b>. Create it if it is empty, then copy it.</li><li>Paste it in the manager and press <b>Connect</b>.</li></ol>${tip('The key is stored on this PC, locked to your Windows user, and is only ever sent to Nexus. Never share it with anyone.')}<p>${go('tab','account')}Open Account</button></p>`)}
+ ${step('s4',4,'Turn on the “Mod Manager Download” button',`<p>In <b>Account</b>, press <b>Turn on</b> next to “Mod Manager Download”. This tells Windows to open this manager when you press that button on a Nexus page. It only changes one setting for your Windows user, and you can turn it off again.</p><p>Then press <b>Test in my browser</b>. If it says “It works”, you are done.</p><p><b>Browser asks “Open GA Mod Manager?”</b> (a plain-folder copy says “Open Python?”) Every browser asks this the first time, because the link opens another program. Turn on <b>Stop your browser asking</b> in Account (covers Edge, Chrome, Brave, Vivaldi and Chromium), or tick “Always allow” in the question once. In Firefox, LibreWolf, Opera and others, ticking “Always” in the question is the way.</p>${tip('If the test finds nothing: in LibreWolf or Firefox go to Settings → General → Applications, search “nxm”, set it to “Always ask”, test again and pick GA Mod Manager (a plain-folder copy shows Python).')}<p>${go('tab','account')}Open Account</button></p>`)}
+ ${step('s5',5,'Get your first mod',`<ol><li>Open a No Man's Sky mod page on <b>nexusmods.com</b>.</li><li>Go to the <b>Files</b> tab and press <b>Mod Manager Download</b> next to the file you want.</li><li>The manager downloads it quietly. When it is ready you see a message, and the file appears in <b>Downloads</b>.</li></ol><p><b>Free account:</b> Nexus makes you press the button on its page, as above. <b>Premium:</b> you can also download straight from the manager.</p>${tip('Always use <b>Mod Manager Download</b>, not “Manual download”. Manual downloads go to your browser, which shows its own download bar. The manager still notices the file in your Downloads folder.')}<p>You can also <b>drag a .zip, .7z or .rar</b> onto the Downloads page, or press <b>Paste a Nexus download link</b>.</p>`)}
+ ${step('s6',6,'Install it',`<p>Go to <b>Downloads</b>. Next to the new file press <b>Install</b>. The mod is copied into the game's MODS folder, and it appears in <b>My mods</b>.</p><ul><li>If the mod has several parts, the manager asks which ones to install.</li><li>If you already have an older version, it asks if the old folder should be replaced.</li><li><b>Delete</b> removes the downloaded file only. Installed mods are never touched.</li></ul><p>${go('tab','install')}Open Downloads</button></p>`)}
+ ${step('s7',7,'Put your mods in order',`<ul><li><b>Switch</b> a mod on or off with its switch.</li><li><b>Drag</b> a row, or use ▲ ▼, to move it. Higher = stronger.</li><li>Click a mod to see its clashes in the right panel. Press <b>Auto-arrange</b> for a simple starting order.</li><li>Use <b>+ Group</b> to add headings, so a long list stays tidy.</li><li><b>Right-click</b> anything for more options: move to top, folders, groups, delete.</li><li>Pick many mods with Ctrl or Shift + click, then use the bar at the top.</li></ul>${tip('Made a mistake? Press <b>Ctrl+Z</b> to undo order changes.')}<p>${go('tab','mods')}Open My mods</button> ${go('tab','conflicts')}Open Clashes</button></p>`)}
+ ${step('s8',8,'Save to the game and play',`<ol><li><b>Close No Man's Sky</b> first. The manager will not save while it is open.</li><li>Press <b>Save to game</b> in the left bar (or Ctrl+S).</li><li>Press <b>▶ Play</b>.</li></ol><p>Each save keeps a copy of the old setup. You can go back in <b>Backups</b>.</p>`)}
+ ${step('s9',9,'Keep your mods up to date',`<p>Press <b>Check updates</b> in My mods, or let the manager check when it starts. When a newer version exists, an orange <b>⬆ updates</b> button appears in the left bar. It opens a page that lists only the mods with a new version.</p><p>Download the new file, then press <b>Install</b> in Downloads. The manager offers to remove the old folder.</p><p>Mods must be linked to their Nexus page to be checked. The <b>Requirements</b> page lists the ones that are not, with a button to link them.</p>`)}
+ ${step('s10',10,'After a game update',`<p>When No Man's Sky updates, the manager shows a bar at the top. Many mods break after an update, so the safe way is:</p><ol><li>Press <b>Switch off all mods</b> and start the game to check it runs.</li><li>Press <b>Check updates</b> and install the new versions.</li><li>Switch mods back on, save, and play.</li></ol>`)}
+ ${step('s11',11,'Backups and sharing',`<ul><li><b>Backups</b> keeps your earlier mod orders, mods you removed and safe copies. Removing a mod only moves it away, so you can bring it back.</li><li><b>Setups</b> saves named setups (for example “Screenshots”) and makes a small file you can share with a friend. It holds names and order only, no mod files and no account details.</li><li><b>Settings → Something wrong, or another copy of the game</b> makes a problem report you can send to whoever is helping you. Your Nexus key is never included.</li></ul><p>${go('tab','history')}Open Backups</button> ${go('tab','profiles')}Open Setups</button></p>`)}
+ <h3 class="sec">If something goes wrong</h3>
+ ${step('f1','?','The Nexus button does nothing, or opens another program',`<p>Open <b>Account</b>, check that “Mod Manager Download” says <b>Windows sends mods here</b>, and press <b>Test in my browser</b>. Another mod manager may have taken the link; pressing <b>Turn on</b> again takes it back (other games' links still go to the old program).</p>`)}
+ ${step('f2','?','My mod is installed but nothing changes in the game',`<ul><li>Is it switched <b>on</b>, and did you press <b>Save to game</b>?</li><li>Was the game closed when you saved?</li><li>Look for a message on the mod row. “Folders may be one level too deep” means the zip had an extra folder inside, so the game cannot find the files. Use <b>Rename</b> or reinstall it.</li><li>Some mods need a helper program. The <b>Requirements</b> page shows what is missing.</li></ul>`)}
+ ${step('f3','?','The game crashes or will not start',`<ol><li>Press <b>Switch all mods off</b> in the ⋯ menu of My mods, save, and start the game. If it works, a mod is the cause.</li><li>Switch half of your mods on, save, test. Then half of those, and so on, until you find the one.</li><li>Check that mod's page on Nexus for a newer version after a game update.</li></ol>`)}
+ ${step('f4','?','A download does not show up',`<ul><li>Use the <b>Mod Manager Download</b> button, with the manager open or closed. It starts the manager if needed.</li><li>For manual downloads, check that “Notice mod files saved to my Downloads folder” is on in Settings, and that the file name still starts with the mod name and has the Nexus number.</li><li>Files already installed are never shown as new.</li></ul>`)}
+ ${step('f5','?','.7z or .rar mods do not install',`<p>Install the free <b>7-Zip</b> from 7-zip.org. ${G?(G.sevenZip?'It is installed on this PC.':'It is <b>not</b> installed on this PC yet.'):''}</p>`)}
+ ${step('f6','?','Nexus says “too many requests” or does not accept my key',`<p>Nexus limits how often an app can ask. Wait an hour and try again. If it says the key is not accepted, open <b>Account</b>, press <b>Disconnect</b>, and connect again with a new key.</p>`)}
+ <h3 class="sec">Keyboard shortcuts</h3>
+ <div class="box gkeys">${keys.map(([k,t])=>`<div class="item"><kbd>${esc(k)}</kbd><div class="txt">${esc(t)}</div></div>`).join('')}</div>
+ <p class="gfoot">GA Mod Manager is a fan-made tool. It is not made or endorsed by Hello Games or Nexus Mods. ${go('gtop')}↑ Back to top</button></p></div>`}
+let pics={};
+async function loadPics(){if(!NX?.connected)return;const ids=updates().map(i=>mod(i).nexus).filter(Boolean);if(!ids.length)return;
+ try{Object.assign(pics,await call('nx-pics',{ids}));if(tab==='updates')render()}catch(e){}}
+function viewUpdates(){
+ const ids=updates(),when=NX?.checked?new Date(NX.checked*1000).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'never';
+ const head=`<div class="uhead"><div><h2>${ids.length?`<span class="ubadge">⬆</span> ${ids.length} mod${ids.length>1?'s have':' has'} a new version`:'<span class="ubadge ok">✓</span> Everything is up to date'}</h2><p>Last checked ${esc(when)}. ${ids.length?'The old version stays until you press Install on the new file in Downloads. The manager then offers to remove the old folder.':'The manager checks again each time it starts.'}</p></div><div class="acts"><button data-act="updates">Check again</button>${ids.length>1&&NX?.premium?'<button class="primary" data-act="updall">Download all updates</button>':''}</div></div>`;
+ if(!ids.length)return `<div class="narrow">${head}</div>`;
+ return `<div class="narrow">${head}<div class="ucards">${ids.map(id=>{const m=mod(id),u=upd(id),pi=pics[m.nexus]||{};
+  return `<div class="ucard"><div class="upic">${pi.picture?`<img src="${esc(pi.picture)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span class="noimg"></span>'}</div>
+  <div class="ubody"><b class="uname">${esc(label(id))}</b><div class="uver"><span class="vold">${m.version?'v'+esc(m.version):'your version'}</span><span class="varrow">→</span><span class="vnew">v${esc(u.version)}</span></div>
+  <p class="usub">${[pi.author&&'by '+pi.author,u.name&&'File: '+u.name].filter(Boolean).map(esc).join(' · ')}</p>${pi.summary?`<p class="utext">${esc(pi.summary)}</p>`:''}</div>
+  <div class="uacts"><button class="primary" data-act="getupd" data-v="${esc(id)}">${NX?.premium?'⬇ Download update':'Open Nexus page'}</button><button class="small" data-act="nxopen" data-v="${esc(m.nexus)}">Details</button><button class="small" data-act="show" data-v="${esc(id)}">Show in My mods</button></div></div>`}).join('')}</div></div>`}
+function viewGame(){
+ if(!G)return '<div class="narrow"><div class="box empty">Reading the game…</div></div>';
+ const f=(k,v)=>`<div><small>${k}</small><b>${v}</b></div>`,onn=D.mods.filter(m=>m.enabled).length;
+ return `<div class="narrow">${D.welcome?'<div class="status"><h2>✓ Found your game</h2><p>Check that this is the right copy, then go to “My mods”. <button class="small primary" data-act="welcomed">Looks right</button></p></div>':''}
+ <div class="card"><h4>No Man's Sky ${G.running?'<span class="chip">running now</span>':''}</h4><div class="facts">${f('Game build number',esc(G.version||'not readable'))}${f('Bought from',esc(G.store))}${G.steamBuild?f('Steam build',esc(G.steamBuild)):''}${f('Last game update',day(G.steamUpdated||G.exeDate)||'–')}${G.size?f('Size on disk',gb(G.size)):''}${f('Game data',G.paks+(G.paks===1?' pack · ':' packs · ')+gb(G.pakSize))}</div>
+  <p class="path">${esc(G.path)}</p><p class="path">${esc(G.modsFolder)}</p><button class="small" data-act="openmods">Open mods folder</button></div>
+ <h3 class="sec">Downloads and updates</h3><div class="box">${[['watch','Notice mod files saved to my Downloads folder','Only Nexus-named .zip, .7z and .rar files for this game.'],['autoinstall','Install downloads automatically','Off: a download waits on the Downloads page until you press Install.'],['autoupdate','Check for mod updates when the manager starts','Needs a connected Nexus account.'],['selfupdate','Tell me when a new GA Mod Manager is out','Asks GitHub when the manager starts. Nothing is downloaded unless you press Update.']].map(([k,t,d])=>`<label class="item" style="cursor:pointer"><input type="checkbox" data-opt="${k}" ${(k==='autoinstall'?OPT[k]===true:OPT[k]!==false)?'checked':''}><div class="txt"><b>${t}</b>${d?`<p>${d}</p>`:''}</div></label>`).join('')}</div>
+ <h3 class="sec">About</h3><div class="box"><div class="item"><div class="txt"><b>GA Mod Manager v${esc(D.version)}</b><p>A fan-made tool, not made or endorsed by Hello Games or Nexus Mods.</p>${UP?`<p id="upsay"><b>${upText()}</b></p>`:''}</div><div class="acts">${UP?.state==='new'?upButtons():''}<button class="small" data-act="upcheck">Check for new version</button><button class="small" data-act="shortcut" title="A Desktop shortcut that opens without a black window">Desktop shortcut</button></div></div></div>
+ <details class="more"><summary>Something wrong, or another copy of the game</summary><h3 class="sec">Something wrong?</h3>${reportBox()}<h3 class="sec">Use another copy of the game</h3>${gamePicker()}</details></div>`}
+/* ---------- what mods need, and which are not linked ---------- */
+let OPT={},unl=null,reqs=null;
+const needCount=()=>D.helpers.filter(h=>!h.installed&&h.usedBy.some(i=>on[i])).length+(reqs?reqs.list.filter(r=>r.state==='missing').length:0);
+async function loadLinks(){if(!D||D.needGame)return;unl=(await call('unlinked')).mods;reqs=await call('nx-requirements');render()}
+const names=ids=>ids.filter(i=>mod(i)).map(i=>`<button class="link" data-act="show" data-v="${esc(i)}">${esc(label(i))}</button>`).join(' · ');
+function helperCard(h){
+ const failed=Object.entries(h.results||{}).filter(([k,v])=>!v[0]);
+ const run=!h.installed?'':!h.time?'<p>Start the game once to see if it works.</p>':failed.length?`<p style="color:var(--red)">Last game start (${esc(h.time)}): ${failed.map(([k,v])=>`<b>${esc(k)}</b> was not applied: ${esc(v[1]||'no reason given')}`).join('; ')}. The mod using it may need an update.</p>`:`<p>Last game start (${esc(h.time)}): everything it was asked to do worked.</p>`;
+ return `<div class="item"><span class="dot ${h.installed?'green':'amber'}"></span><div class="txt"><b>${esc(h.name)} ${esc(h.version||'')}: ${h.installed?'installed':'MISSING'}</b><p>${h.installed?'Found in the game\'s Binaries folder.':esc(h.blocked||h.how)}</p>${run}<p>Needed by: ${names(h.usedBy)}</p></div><div class="acts">${h.nexus?`<button class="small ${h.installed?'':'primary'}" data-act="nexus" data-v="${h.nexus}">Its Nexus page</button>`:`<button class="small" data-act="openurl" data-v="${esc(h.site)}">Its web page</button>`}<button class="small" data-act="binaries">Open Binaries folder</button></div></div>`}
+function reqRow(r){const site=r.url?new URL(r.url).hostname:'';
+ return `<div class="item"><span class="dot ${r.state==='installed'?'green':r.state==='missing'?'amber':''}"></span><div class="txt"><b>${esc(r.name)}: ${r.state==='installed'?'installed':r.state==='missing'?'not found':'outside Nexus, check yourself'}</b>${r.notes?`<p>${esc(r.notes)}</p>`:''}<p>Asked for by: ${names(r.usedBy)}</p></div><div class="acts">${r.external?(r.url?`<button class="small" data-act="openurl" data-v="${esc(r.url)}">Open ${esc(site)}</button>`:''):`<button class="small ${r.state==='missing'?'primary':''}" data-act="nexus" data-v="${esc(r.mod)}">Its Nexus page</button>`}</div></div>`}
+function unlRow(m){return `<div class="item"><span class="dot ${m.own?'':'amber'}"></span><div class="txt"><b>${esc(m.folder)}</b><p>${esc(m.why)}</p>${m.fix?`<p>${esc(m.fix)}</p>`:''}</div><div class="acts">${m.own?`<button class="small" data-act="notown" data-v="${esc(m.id)}">Undo</button>`:`<button class="small primary" data-act="nxfind" data-v="${esc(m.id)}">Find on Nexus</button><button class="small" data-act="linkpaste" data-v="${esc(m.id)}">Paste address</button><button class="small" data-act="own" data-v="${esc(m.id)}">Not from Nexus</button>`}</div></div>`}
+function viewLinks(){
+ if(!unl)return '<div class="narrow"><div class="box empty">Looking…</div></div>';
+ const open_=unl.filter(m=>!m.own&&mod(m.id)),own=unl.filter(m=>m.own&&mod(m.id));
+ return `<div class="narrow">${guide('Some mods need <b>another program or mod</b> to work. And updates can only be checked for mods <b>linked</b> to their Nexus page.')}
+ <h3 class="sec">Helper programs</h3><div class="box">${D.helpers.length?D.helpers.map(helperCard).join(''):'<div class="empty">None of your mods needs a helper program that I know about.</div>'}</div>
+ <div class="tools"><button class="small" data-act="recheck">Check again</button></div>
+ <h3 class="sec">What your mods' Nexus pages ask for</h3><div class="box">${!reqs||!reqs.time?'<div class="empty">Not checked yet. This needs a connected Nexus account.</div>':reqs.list.length?reqs.list.map(reqRow).join(''):'<div class="empty">Their pages list nothing extra.</div>'}</div>
+ <div class="tools"><button class="small primary" data-act="reqcheck">Ask Nexus now</button>${reqs?.time?`<span style="color:var(--soft)">Last asked ${day(reqs.time)}</span>`:''}</div>
+ <h3 class="sec">Not linked to Nexus (${open_.length})</h3><div class="box">${open_.length?open_.map(unlRow).join(''):'<div class="empty">✓ Every mod is linked or marked.</div>'}</div>
+ ${own.length?`<h3 class="sec">Marked as not from Nexus (${own.length})</h3><div class="box">${own.map(unlRow).join('')}</div>`:''}</div>`}
+/* ---------- lines that join the clicked mod to the mods it clashes with ---------- */
+function drawLines(){
+ const list=$('#list');if(!list)return;list.querySelector('svg.lines')?.remove();list.classList.remove('lined');
+ if(tab!=='mods'||!sel||!mod(sel))return;
+ const rowOf=id=>list.querySelector(`[data-id="${CSS.escape(id)}"]`),targets=new Map();
+ for(const p of clashesOf(analyse()))if(p.a===sel||p.b===sel){const other=p.a===sel?p.b:p.a,el=rowOf(other)||rowOf(groupOf(other));if(el&&(!targets.has(el)||p.winner!==sel))targets.set(el,p.winner===sel?'#1f9d63':'#d64540')}
+ const from=rowOf(sel);if(!from||!targets.size)return;
+ const lanes=Math.min(targets.size,6),gutter=18+lanes*9;list.style.setProperty('--gutter',gutter+'px');list.classList.add('lined');
+ const mid=e=>dragCur!=null&&e.dataset.id===dragId?dragCur:e.offsetTop+e.offsetHeight/2,w=list.clientWidth,x=w-gutter,y=mid(from);
+ const sorted=[...targets].sort((a,b)=>Math.abs(mid(a[0])-y)-Math.abs(mid(b[0])-y));
+ const paths=sorted.map(([el,c],i)=>{const lx=x+10+(i%lanes)*9,t=mid(el),d=t>y?1:-1,r=Math.min(6,Math.abs(t-y)/2);
+  return `<path d="M${x} ${y}H${lx-r}Q${lx} ${y} ${lx} ${y+d*r}V${t-d*r}Q${lx} ${t} ${lx-r} ${t}H${x}" stroke="${c}"/><circle cx="${x}" cy="${t}" r="3.5" fill="${c}"/>`}).reverse().join('');
+ list.insertAdjacentHTML('beforeend',`<svg class="lines" width="${w}" height="${list.scrollHeight}" aria-hidden="true">${paths}<circle cx="${x}" cy="${y}" r="3.5" fill="#39425a"/></svg>`);
+}
+let lineWait=0,dragCur=null,followRaf=0;
+/* while a mod is dragged, its end of each line slides after the mouse, like a loose rope */
+function followDrag(){
+ followRaf=0;if(!dragId){dragCur=null;drawLines();return}
+ const list=$('#list');
+ if(list&&dragY!=null){const goal=Math.max(0,Math.min(list.scrollHeight,dragY-list.getBoundingClientRect().top));
+  dragCur=dragCur==null?goal:dragCur+(goal-dragCur)*0.55;if(Math.abs(goal-dragCur)<0.5)dragCur=goal;drawLines()}
+ followRaf=requestAnimationFrame(followDrag)}
+const lineWatch=new MutationObserver(()=>askLines());
+function askLines(){if(lineWait)return;lineWait=requestAnimationFrame(()=>{lineWait=0;drawLines();lineWatch.takeRecords()})}
+lineWatch.observe($('#view'),{childList:true,subtree:true});new ResizeObserver(askLines).observe($('#view'));
+async function loadGame(){if(!D||D.needGame)return;G=await call('game-info');OPT=await call('options');render()}
+function nxPanel(){
+ if(!nxModView)return `<div class="pb"><div class="empty">${nxLoading||'Click a mod to see its picture, text and files here.'}</div></div>`;
+ const {mod:m,files}=nxModView,names={MAIN:'Main file',UPDATE:'Update',OPTIONAL:'Optional',MISCELLANEOUS:'Other'},mine=D.mods.filter(x=>x.nexus===String(m.id)),j=jobs.find(x=>x.mod===m.id&&x.state==='downloading');
+ return `<div class="ph"><h2>${esc(m.name)}</h2><div class="line"><span class="pill ${mine.length?'green':''}">${mine.length?'You have: '+esc(mine.map(x=>x.folder+(x.version?' v'+x.version:'')).join(', ')):'Not installed'}</span><button class="small" data-act="wider">⇔</button><button class="small" data-act="nxback" aria-label="Close">✕</button></div>${social(m.id,m.likes)}</div><div class="pb" style="padding-top:12px">
+ ${m.picture?`<img class="hero" src="${esc(m.picture)}" alt="" referrerpolicy="no-referrer">`:''}
+ ${linking?`<div class="card new"><button class="primary" data-act="nxlink" data-v="${m.id}">This is my “${esc(label(linking))}”</button></div>`:''}
+ <div class="card"><div class="facts">${m.author?`<div><small>Made by</small><b>${esc(m.author)}</b></div>`:''}<div><small>Version</small><b>${esc(m.version||'–')}</b></div>${day(m.updated)?`<div><small>Updated</small><b>${day(m.updated)}</b></div>`:''}${m.likes!=null?`<div><small>Likes</small><b>${m.likes}</b></div>`:''}</div></div>
+ ${j?`<div class="card">Downloading… ${j.total?Math.round(j.done*100/j.total):0}%<div class="prog"><i style="width:${j.total?j.done*100/j.total:0}%"></i></div></div>`:''}
+ <div class="card"><h4>Files</h4>${files.length?files.map(f=>`<div style="padding:7px 0;border-top:1px solid var(--line)"><b>${esc(f.name)}</b> <span class="chip">${names[f.group]}</span><p style="color:var(--soft)">${[f.version&&'v'+f.version,f.size?size(f.size):'',day(f.time)].filter(Boolean).map(esc).join(' · ')}</p>${f.about?`<p class="two">${esc(f.about)}</p>`:''}<button class="small primary" data-act="${NX.premium?'nxget':'nxweb'}" data-v="${m.id}" data-w="${f.id}">${NX.premium?'Download and install':'Get on website'}</button></div>`).join(''):'<p>No files to download.</p>'}</div>
+ <div class="card"><h4>About</h4><p>${esc(m.summary)}</p><button class="small" data-act="nexus" data-v="${m.id}">Open web page</button><p style="color:var(--soft)">Check the page for other mods or helper programs it needs.</p></div></div>`}
+function setPanel(w,save){panelW=Math.max(300,Math.min(Math.round(innerWidth*.54),w));document.documentElement.style.setProperty('--panel',panelW+'px');if(save)call('prefs',{panel:panelW}).catch(()=>{})}
+$('#resizer').addEventListener('pointerdown',e=>{e.preventDefault();const r=$('#resizer');r.setPointerCapture(e.pointerId);r.classList.add('on');document.body.classList.add('sizing');
+ const mv=x=>setPanel(innerWidth-x.clientX-3),up=()=>{r.removeEventListener('pointermove',mv);r.classList.remove('on');document.body.classList.remove('sizing');setPanel(panelW,true)};
+ r.addEventListener('pointermove',mv);r.addEventListener('pointerup',up,{once:true})});
+
+document.addEventListener('change',guard(async e=>{if(e.target.id!=='sfile')return;const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>2000000)throw new Error('That file is too big to be a setup file.');setup=await call('setup-compare',{text:await f.text()});render()}));
+/* ---------- actions ---------- */
+/* after a mod jumps far away, scroll the list so it stays in view */
+const follow=id=>requestAnimationFrame(()=>{const r=document.querySelector(`#list [data-id="${CSS.escape(id)}"]`);if(!r)return;r.scrollIntoView({block:'center',behavior:'smooth'});r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),1400)});
+function move(id,to){const i=rank(id);if(i<0)return;to=Math.max(0,Math.min(order.length-1,to));if(to===i)return render();place([id],order[to],to>i);follow(id)}
+function step(id,d){if(filtering())return toast('Clear the search and filters to move mods.',true);const keys=visible(analyse()),k=keys[keys.indexOf(id)+d];if(k)place([id],k,d>0)}
+async function dlInstall(file,replace,pick){toast('Installing '+file+'…');const j=await call('download-install',{file,replace,pick});return afterInstall(j,(r,p)=>dlInstall(file,r,p),replace,pick)}
+async function afterInstall(j,again,replace,pick){
+ if(j.choose){const html='<p>This download holds several folders. Tick the ones you want.</p>'+j.choose.map((c,i)=>`<label style="display:block;padding:2px 0"><input type="checkbox" class="pk" value="${i}"> <b>${esc(c.name)}</b> <span class="path">${esc(c.where)}</span></label>`).join('');
+  const done=ask('Choose what to install',html,'Install'),d=$('#dlg');let chosen=[];d.onchange=()=>chosen=[...d.querySelectorAll('.pk:checked')].map(x=>+x.value);
+  const ok=await done;d.onchange=null;if(ok&&chosen.length)return again(replace,chosen);return}
+ if(j.exists){if(await ask('Already installed',`<p><b>${j.exists.map(esc).join(', ')}</b> already exists. Replace it? The old copy is kept in Backups.</p>`,'Replace'))return again(true,pick);return}
+ await load(true);if(tab==='install')dl=await call('downloads');render();toast('Installed: '+j.installed.join(', ')+'. It is in “My mods”.');return j.installed}
+async function groupDialog(s){
+ const colors=['#8b93a7','#3f51d6','#1f9460','#d98e1c','#c2423b','#8e4bbd','#1786a8'];let name=s?.name||'',color=s?.color||colors[0],del=false;
+ const done=ask(s?'Edit group':'New group',`<p>Name</p><input id="gname" style="width:100%" maxlength="50" value="${esc(name)}" placeholder="e.g. Graphics, My own mods"><p>Colour</p><div style="display:flex;gap:9px">${colors.map(c=>`<label class="swatch" style="background:${c}"><input type="radio" name="gc" value="${c}" ${c===color?'checked':''}></label>`).join('')}</div>${s?'<p><label><input type="checkbox" id="gdel"> Delete this group (the mods stay)</label></p>':''}`,'Save');
+ const d=$('#dlg'),read=()=>{name=$('#gname').value.trim();color=d.querySelector('[name=gc]:checked')?.value||color;del=!!$('#gdel')?.checked};d.oninput=read;d.onchange=read;$('#gname').focus();
+ const ok=await done;d.oninput=d.onchange=null;return ok?{name:name||'Group',color,del}:null}
+const newId=()=>'#'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
+async function checkUpdates(talk){
+ NX=await call('nx-status');if(!NX.connected){if(talk){tab='account';render();toast('Connect your Nexus account first.',true)}return}
+ if(talk)toast('Asking Nexus…');const r=await call('nx-updates');NX=await call('nx-status');await load(true);const n=updates().length;
+ try{reqs=await call('nx-requirements',{refresh:true})}catch(e){if(talk)toast(e.message,true)}
+ unl=(await call('unlinked')).mods;render();
+ const loose=unl.filter(m=>!m.own).length,missing=needCount();
+ if(talk&&await ask('Update check',`<p><b>${n?n+' mod'+(n>1?'s have':' has')+' a newer version. The orange ⬆ button in the left bar lists them.':'No newer versions found.'}</b></p><p>Checked ${r.checked} mod(s) linked to Nexus.${r.failed?` ${r.failed} Nexus page(s) did not answer.`:''}</p>${loose?`<p>${loose} mod(s) are not linked, so they were not checked.</p>`:''}${missing?`<p><b>${missing} needed program(s) or mod(s) not found.</b></p>`:''}`,loose||missing?'Show why and how to fix':'')){tab='links';await loadLinks()}}
+const actions={
+ recheck:async()=>{await load(true);await loadLinks();toast('Checked again.')},
+ reqcheck:async()=>{NX=await call('nx-status');if(!NX.connected){tab='account';render();return toast('Connect your Nexus account first.',true)}toast('Asking Nexus…');reqs=await call('nx-requirements',{refresh:true});render()},
+ binaries:()=>call('open-binaries'),
+ openurl:v=>call('nx-url',{url:v}),
+ own:async v=>{await call('own',{mod:v,own:true});await load(true);await loadLinks()},
+ notown:async v=>{await call('own',{mod:v,own:false});await load(true);await loadLinks()},
+ linkpaste:async v=>{let text='';const done=ask('Link to Nexus',`<p>Paste the address of the Nexus page of <b>${esc(label(v))}</b>, or just its number.</p><input id="paddr" style="width:100%" placeholder="https://www.nexusmods.com/nomanssky/mods/1234">`,'Link');const d=$('#dlg');d.oninput=()=>text=$('#paddr').value;$('#paddr').focus();const ok=await done;d.oninput=null;if(!ok)return;await call('link',{mod:v,address:text});await load(true);await loadLinks();toast('Linked. “Check updates” now covers this mod.')},
+ endorse:async v=>{const on_=!isE(v);NX.social=await call('nx-endorse',{id:v,on:on_});delete info[v];if(nxModView?.mod.id==v){const r=await call('nx-mod',{id:v});r.from=nxModView.from;nxModView=r}render();toast(on_?'Endorsed on Nexus. Thanks for supporting the author!':'Endorsement taken back.')},
+ track:async v=>{const on_=!isT(v);NX.social=await call('nx-track',{id:v,on:on_});render();toast(on_?'You are tracking this mod on Nexus.':'No longer tracked.')},
+ vote:async v=>{await call('nx-vote',{id:v});toast('Nexus has no voting inside apps, so I opened the mod page.')},
+ browse:async()=>{toast('A folder window opens. It may be behind this one.');const r=await call('browse');if(r.path){$('#gp').value=r.path;await actions.setgame()}},
+ usegame:async v=>{await call('game',{path:v});await load();await loadGame();toast('Using this copy of the game.')},
+ welcomed:async()=>{await call('welcomed');D.welcome=false;tab='guide';render()},
+ tab:async v=>{tab=v;$('#view').scrollTop=0;if(v!=='nexus')linking=null;if(nxModView&&v!=='nexus')nxModView=null;render();if(v==='install'){NX=await call('nx-status');dl=await call('downloads');render()}if(v==='account'){NX=await call('nx-status');render()}if(v==='nexus')await nxEnter();if(v==='game'){found=null;await loadGame()}if(v==='links')await loadLinks()},
+ ptab:v=>{ptab=v;render()},
+ wider:()=>{setPanel(panelW<innerWidth*.5?Math.round(innerWidth*.55):440,true)},
+ showupd:()=>{tab='updates';nxModView=null;$('#view').scrollTop=0;render();loadPics()},
+ updall:async()=>{const ids=updates();if(!ids.length)return;toast('Downloading '+ids.length+' update'+(ids.length>1?'s':'')+'…');for(const id of ids){const u=upd(id);if(u)await call('nx-download',{id:u.mod,file:u.file})}tab='install';dl=await call('downloads');render();await nxPoll()},
+ getupd:async v=>{const u=upd(v);if(!u)return;sel=v;if(NX.premium){await call('nx-download',{id:u.mod,file:u.file});toast('Downloading the new version.');tab='install';dl=await call('downloads');render();await nxPoll()}else{await call('nx-web',{id:u.mod,file:u.file});toast('On the Nexus page, press the download button. The manager will catch it.')}},
+ linktest:async()=>{await call('nx-test');testing='wait';render();for(let i=0;i<45&&testing==='wait';i++){await new Promise(r=>setTimeout(r,2000));if((await call('nx-testresult')).ok)testing='ok'}if(testing==='wait')testing='no';NX=await call('nx-status');render()},
+ pastelink:async()=>{let u='';const done=ask('Paste a Nexus download link','<p>A link that starts with <b>nxm://</b></p><input id="lk" style="width:100%" autocomplete="off">','Download');$('#lk').oninput=e=>u=e.target.value;if(await done&&u.trim()){await call('nx-link',{url:u});toast('Download started. It shows on the Downloads page.');await nxPoll()}},
+ jobcancel:async v=>{await call('nx-cancel',{job:v});await nxPoll()},
+ jobretry:async v=>{await call('nx-retry',{job:v});await nxPoll()},
+ dlopen:()=>call('download-folder-open'),
+ dldelete:async v=>{if(await ask('Delete this downloaded file?',`<p class="path">${esc(v)}</p><p>The file is deleted for good. Installed mods are not touched.</p>`,'Delete',true)){await call('download-delete',{file:v});dl=await call('downloads');render()}},
+ keypage:()=>call('nx-keypage'),
+ nxconnect:async()=>{const k=$('#nxkey').value;if(!k.trim())return toast('Paste your key first.',true);NX=await call('nx-connect',{key:k});$('#nxkey')&&($('#nxkey').value='');toast('Connected as '+NX.name);await nxEnter()},
+ nxdisconnect:async()=>{if(await ask('Disconnect Nexus?','<p>The key is deleted from this PC.</p>','Disconnect')){NX=await call('nx-disconnect');nxList=null;nxModView=null;render()}},
+ handler:async v=>{if(v&&!await ask('Send Nexus downloads here?','<p>This changes which program Windows opens for Nexus “Mod Manager Download” links, for your Windows user only.</p><p>Links for other games are passed to the program that handled them before. You can turn it off again here.</p>','Turn on'))return;NX=await call('nx-handler',{on:!!v});render()},
+ nxsearch:()=>{nxQ=$('#nxq').value;return nxSearch()},
+ nxsite:()=>call('nx-web',{search:$('#nxq').value}),
+ nxopen:async v=>{NX=await call('nx-status');if(!NX.connected){tab='account';render();return toast('Connect your Nexus account first.',true)}if(!SIDE.includes(tab))tab='nexus';nxModView=null;nxLoading='Opening…';detail(analyse());try{const r=await call('nx-mod',{id:v});r.from=tab;nxModView=r}finally{nxLoading='';render()}},
+ nxback:()=>{nxModView=null;render()},
+ nxget:async(v,w)=>{await call('nx-download',{id:v,file:w});toast('Download started.');await nxPoll()},
+ nxweb:async(v,w)=>{if(NX.handler==='off'||NX.handler==='other')toast('Tip: turn on the “Mod Manager Download” button in Account first, or install the file from Downloads.');await call('nx-web',{id:v,file:w})},
+ nxfind:async v=>{linking=v;tab='nexus';nxModView=null;nxQ=label(v).replace(/[_]+/g,' ').replace(/\s*v?\d+(\.\d+)*$/i,'').trim();NX=await call('nx-status');render();if(NX.connected)await nxSearch()},
+ nxunlink:()=>{linking=null;render()},
+ nxlink:async v=>{const m=mod(linking),id=linking;await call('info',{mod:id,category:m.ownCategory,version:m.version,nexus:String(v)});linking=null;nxModView=null;await load(true);tab='mods';sel=id;render();toast('Linked. “Check updates” now covers this mod.')},
+ updates:()=>checkUpdates(true),
+ autolaunch:async v=>{NX=await call('nx-autolaunch',{on:!!v});toast(v?'Done. Restart your browser once.':'Turned off.');render()},
+ jobdelete:async v=>{const j=jobs.find(x=>x.id===v);if(await ask('Delete this downloaded file?',`<p class="path">${esc(j?.file||'')}</p><p>The file is deleted. Installed mods are not touched.</p>`,'Delete',true)){await call('nx-deletefile',{job:v});jobs=jobs.filter(x=>x.id!==v);if(tab==='install')dl=await call('downloads');render();tabBar();headBar()}},
+ jobinstall:(v,w)=>installJob(v,w),jobhide:async v=>{await call('nx-dismiss',{job:v});jobs=jobs.filter(j=>j.id!==v);render()},
+ filter:v=>{filt=v;render()},
+ toggle:v=>{on[v]=!on[v];render()},
+ top:v=>{snap();view=[v,...view.filter(k=>k!==v)];relayout();follow(v)},bottom:v=>{snap();view=[...view.filter(k=>k!==v),v];relayout();follow(v)},
+ above:v=>{if(filtering())return toast('Clear the search and filters first.',true);const F=fights(analyse()),w=[...(F.beatenBy[v]||[])];if(!w.length)return toast('No mod overwrites this one right now.');
+  const first=w.reduce((a,b)=>rank(a)<rank(b)?a:b);place([v],first,false);sel=v;picked=new Set([v]);render();follow(v);toast(`${label(v)} is now above ${list(w.map(label))}, so it wins. Ctrl+Z undoes it.`)},
+ below:v=>{if(filtering())return toast('Clear the search and filters first.',true);const F=fights(analyse()),l=[...(F.beats[v]||[])];if(!l.length)return toast('This mod does not overwrite anything right now.');
+  const last=l.reduce((a,b)=>rank(a)>rank(b)?a:b);place([v],last,true);sel=v;picked=new Set([v]);render();follow(v);toast(`${label(v)} is now under ${list(l.map(label))}, so they win. Ctrl+Z undoes it.`)},
+ pickwin:v=>{const F=fights(analyse()),w=[...(F.beatenBy[v]||[])];if(!w.length)return toast('No mod overwrites this one.');picked=new Set(w);sel=w[0];anchor=w[0];render();toast(w.length+' mod'+(w.length>1?'s':'')+' picked: they overwrite '+label(v)+'.')},
+ pickbeaten:v=>{const F=fights(analyse()),l=[...(F.beats[v]||[])];if(!l.length)return toast('This mod does not overwrite anything.');picked=new Set(l);sel=l[0];anchor=l[0];render();toast(l.length+' mod'+(l.length>1?'s':'')+' picked: '+label(v)+' overwrites them.')},
+ ctxtop:()=>{const ids=ctxIds();if(!ids.length)return;snap();view=[...view.filter(k=>ids.includes(k)),...view.filter(k=>!ids.includes(k))];relayout();follow(ids[0])},
+ ctxbottom:()=>{const ids=ctxIds();if(!ids.length)return;snap();view=[...view.filter(k=>!ids.includes(k)),...view.filter(k=>ids.includes(k))];relayout();follow(ids[ids.length-1])},
+ undo:()=>{const v=undoStack.pop();if(!v)return toast('Nothing to undo here.');view=v.filter(k=>!isSep(k)||sepOf(k));order=view.filter(k=>!isSep(k));relayout();toast('Undone.')},
+ reload:()=>load(true).then(()=>toast('Refreshed.')),
+ foldall:()=>{seps.forEach(x=>x.closed=true);render();saveLayout()},unfoldall:()=>{seps.forEach(x=>x.closed=false);render();saveLayout()},
+ grpfold:v=>{const x=sepOf(v);x.closed=!x.closed;render();saveLayout()},
+ grppick:v=>{const ms=members(v);if(!ms.length)return toast('This group is empty.');sepOf(v).closed=false;picked=new Set(ms);sel=ms[0];anchor=ms[0];render();saveLayout()},
+ grptop:v=>{const blk=[v,...members(v)];snap();view=[...blk,...view.filter(k=>!blk.includes(k))];relayout()},
+ grpbottom:v=>{const blk=[v,...members(v)];snap();view=[...view.filter(k=>!blk.includes(k)),...blk];relayout()},
+ grpnewhere:async v=>{const r=await groupDialog();if(!r)return;const x={id:newId(),name:r.name,color:r.color,closed:false};seps.push(x);view.splice(view.indexOf(v),0,x.id);relayout()},
+ grpungroup:v=>{seps=seps.filter(x=>x.id!==v);view=view.filter(k=>k!==v);relayout();toast('Heading removed. The mods are still there.')},
+ grpmove:v=>{ctxPick=[...members(v)];return sendDialog(true)},grpcopy:v=>{ctxPick=[...members(v)];return sendDialog(false)},
+ grpdelmods:v=>{ctxPick=[...members(v)];return actions.ctxdel()},up:v=>step(v,-1),down:v=>step(v,1),
+ grpnew:async()=>{const r=await groupDialog();if(!r)return;const s={id:newId(),name:r.name,color:r.color,closed:false};seps.push(s);const i=sel?view.indexOf(sel):0;view.splice(i,0,s.id);relayout()},
+ grpedit:async v=>{const s=sepOf(v),r=await groupDialog(s);if(!r)return;if(r.del){seps=seps.filter(x=>x.id!==v);view=view.filter(k=>k!==v)}else Object.assign(s,{name:r.name,color:r.color});relayout()},
+ grpon:v=>{members(v).forEach(m=>on[m]=true);render()},grpoff:v=>{members(v).forEach(m=>on[m]=false);render()},
+ moremenu:()=>{const r=lastBtn.getBoundingClientRect();showCtx(moreItems(),{clientX:r.right-240,clientY:r.bottom+4})},
+ sortset:v=>{sortBy=v;render()},
+ ctxnewgroup:()=>{picked=new Set(ctxIds());return actions.bgrpnew()},
+ ctxtogroup:v=>{const ids=ctxIds(),ms=view.filter(k=>ids.includes(k));if(!ms.length)return;snap();view=view.filter(k=>!ids.includes(k));let i=view.indexOf(v)+1;while(i<view.length&&!isSep(view[i]))i++;view.splice(i,0,...ms);picked.clear();relayout()},
+ bon:()=>{picked.forEach(m=>on[m]=true);render()},boff:()=>{picked.forEach(m=>on[m]=false);render()},
+ btop:()=>{snap();view=[...view.filter(k=>picked.has(k)),...view.filter(k=>!picked.has(k))];relayout()},bbot:()=>{snap();view=[...view.filter(k=>!picked.has(k)),...view.filter(k=>picked.has(k))];relayout()},
+ bclear:()=>{picked.clear();render()},
+ bgrpnew:async()=>{const r=await groupDialog();if(!r)return;const s={id:newId(),name:r.name,color:r.color,closed:false},ms=view.filter(k=>picked.has(k)),first=view.indexOf(ms[0]);
+  /* the new group goes at the end of the section it starts in, so it does not swallow other mods */
+  const rest=view.filter(k=>!picked.has(k));let i=view.slice(0,first).filter(k=>!picked.has(k)).length;while(i<rest.length&&!isSep(rest[i]))i++;
+  seps.push(s);rest.splice(i,0,s.id,...ms);view=rest;picked.clear();relayout()},
+ play:async()=>{if(pendingList().length&&!await ask('Start without saving?','<p>You have changes that are not saved to the game yet.</p>','Start anyway'))return;await call('play');toast('Starting the game…')},
+ upcheck:async()=>{upLater=false;await checkSelf(true);toast(upText().replace(/<[^>]*>/g,''))},
+ uppage:()=>call('up-page'),
+ uplater:()=>{upLater=true;render()},
+ upinstall:async()=>{if(!await ask('Update GA Mod Manager',`<p>This downloads the setup file for version ${esc(UP.version)} (${(UP.asset.size/1048576).toFixed(1)} MB) from GitHub, checks it, and opens it. The manager closes while it installs. Your mods and settings stay.</p>`,'Download and open'))return;if(pendingList().length){toast('Save your changes to the game first.');return}toast('Downloading…');await call('up-install');toast('Setup is open. Follow its steps.')},
+ shortcut:async()=>{await call('shortcut');toast('Shortcut “GA Mod Manager” is on your Desktop.')},
+ gok:async()=>{await call('guard-ok');await load(true)},
+ goff:async()=>{if(changes())return toast('Save or cancel your changes first.',true);const ids=D.mods.filter(m=>m.enabled).map(m=>m.id);if(!ids.length)return toast('All your mods are already off.');
+  if(!await ask('Switch off all '+ids.length+' mods?','<p>This saves to the game now. One button switches them back on.</p>','Switch off'))return;
+  const r=await call('guard-off');await load();toast('Switched off '+r.changed.length+'.')},
+ grestore:async()=>{if(changes())return toast('Save or cancel your changes first.',true);const r=await call('guard-restore');await load();toast('Switched back on: '+r.changed.length+'.')},
+ sexport:async()=>{const s=await call('setup-export',{order:orderPayload()});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s,null,1)],{type:'application/json'}));a.download='GA setup '+s.made+'.json';a.click();toast('Saved “'+a.download+'” to your downloads. Send that file to your friend.')},
+ sopen:()=>$('#sfile').click(),
+ sclose:()=>{setup=null;render()},
+ suse:()=>{const extraOff=$('#sextra').checked,theirs=setup.mods.filter(m=>m.id&&mod(m.id)),ids=theirs.map(m=>m.id),rest=order.filter(i=>!ids.includes(i));
+  theirs.forEach(m=>on[m.id]=m.enabled);if(extraOff)rest.forEach(i=>on[i]=false);if(theirs.some(m=>m.enabled))allOff=false;
+  setOrder([...ids,...rest]);setup=null;tab='mods';render();toast('Their order is on screen. Press “Save to game” to keep it.')},
+ report:async()=>{let words='';const done=ask('Make a problem report',`<p>What went wrong? (You can leave this empty.)</p><textarea id="rw" style="width:100%;min-height:90px" maxlength="4000" placeholder="e.g. The game closes when I land on a planet"></textarea><p>Included: mod list, warnings, clashes, game build, the game's mod settings file, helper and window logs, and Windows' own notes about game crashes. Names, home folders and keys are blanked out. Have a look inside before you share it.</p>`,'Make report');$('#rw').oninput=e=>words=e.target.value;
+  if(!await done)return;toast('Making the report…');const r=await call('report',{words});
+  if(await ask('Report ready',`<p><b>${esc(r.name)}</b></p><p class="path">${esc(r.file)}</p><p>${r.inside.map(esc).join(', ')}</p>`,'Show the file'))await call('report-show')},
+ export:()=>{const lines=view.map(k=>isSep(k)?`\n== ${sepOf(k).name} ==`:`${rank(k)+1}. [${on[k]?'on ':'off'}] ${label(k)}${mod(k).version?' v'+mod(k).version:''}`);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/plain'}));a.download='GA mod list.txt';a.click();toast('Saved “GA mod list.txt” to your downloads.')},
+ nexus:v=>call('nexus',{id:v}),
+ dlfolder:async()=>{await call('downloads-folder',{path:$('#dlpath').value});dl=await call('downloads');render()},
+ dlinstall:v=>dlInstall(v,false),
+ rename:async v=>{let n=label(v);const done=ask('Rename mod',`<p>This renames its folder.</p><input id="rn" style="width:100%" maxlength="80" value="${esc(n)}">`,'Rename');$('#rn').oninput=e=>n=e.target.value;
+  if(!await done||n.trim()===label(v))return;if(changes())return toast('Save or cancel your changes first.',true);const j=await call('rename',{mod:v,name:n});sel=j.id;await load();toast('Renamed.')},
+ copymod:async v=>{await call('copy',{mod:v});hist=await call('history');toast('Copy made. You find it in Backups.')},
+ usecopy:async(v,w)=>{if(await ask('Use this copy?',`<p>The mod <b>${esc(v)}</b> in the game is replaced by this copy. The current one is moved to “Removed mods”.</p>`,'Use copy')){await call('copy-use',{slot:w,folder:v});await load(true);toast('Done.')}},
+ hidefile:async f=>{await call('hide',{mod:sel,file:f,hide:true});await load(true);toast('Hidden. The game will ignore this file.')},
+ unhide:async f=>{await call('hide',{mod:sel,file:f,hide:false});await load(true);toast('The file is used again.')},
+ close:()=>{picked.clear();render()},
+ show:v=>{tab='mods';open.delete('files');sel=v;q=cat=filt='';render();document.querySelector(`[data-id="${CSS.escape(v)}"]`)?.scrollIntoView({block:'center'})},
+ makewin:(v,w)=>{place([v],w,false);toast(`${label(v)} will be used. Press “Save to game” in the left bar.`)},
+ ok:async v=>{const p=analyse().pairs.find(p=>pkey(p)===v);D.reviewed[v]=sig(p);render();await call('reviewed',{key:v,sig:sig(p)})},
+ unok:async v=>{delete D.reviewed[v];render();await call('reviewed',{key:v})},
+ help:()=>{tab='guide';$('#view').scrollTop=0;render()},
+ gtop:()=>{$('#view').scrollTo({top:0,behavior:'smooth'})},
+ gopen:v=>{const el=document.getElementById('g-'+v);if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'})}},
+
+ allon2:()=>{if(!D||!D.mods.length)return;allOff=false;D.mods.forEach(m=>on[m.id]=true);render();toast('All '+D.mods.length+' mods are on. Press “Save to game” to keep this.')},
+ alloff2:()=>{if(!D||!D.mods.length)return;D.mods.forEach(m=>on[m.id]=false);render();toast('All '+D.mods.length+' mods are off. Press “Save to game” to keep this.')},
+ ctxon:()=>{ctxIds().forEach(m=>on[m]=true);allOff=false;render()},
+ ctxoff:()=>{ctxIds().forEach(m=>on[m]=false);render()},
+ ctxdel:async()=>{const ids=ctxIds();if(!ids.length)return;if(changes())return toast('Save or cancel your changes first.',true);
+  const names=ids.slice(0,12).map(i=>`<li>${esc(label(i))}</li>`).join('')+(ids.length>12?`<li>…and ${ids.length-12} more</li>`:'');
+  if(!await ask(`Delete ${ids.length} mod${ids.length>1?'s':''}?`,`<p>These are taken out of the game and kept safely in the manager. You can bring them back from <b>Backups</b>.</p><ul>${names}</ul>`,'Delete',true))return;
+  const r=await call('remove-many',{mods:ids});picked.clear();sel=null;await load(true);
+  toast(r.skipped.length?`Deleted ${r.done.length}. ${r.skipped.length} could not be moved: ${r.skipped[0][1]}`:`Deleted ${r.done.length} mod${r.done.length>1?'s':''}. Bring them back from Backups.`,!!r.skipped.length)},
+ ctxmove:()=>sendDialog(true),ctxcopy:()=>sendDialog(false),
+ bmove:()=>{ctxPick=[...picked];return sendDialog(true)},bcopy:()=>{ctxPick=[...picked];return sendDialog(false)},bdel:()=>{ctxPick=[...picked];return actions.ctxdel()},
+ ctxopen:()=>{const i=ctxIds()[0];if(i)return call('open',{mod:i})},
+ ctxrename:()=>{const i=ctxIds()[0];if(i)return actions.rename(i)},
+ ctxcopymod:()=>{const i=ctxIds()[0];if(i)return actions.copymod(i)},
+ destbrowse:async()=>{toast('A folder window opens. It may be behind this one.');const r=await call('browse',{title:'Choose a folder for the mods'});if(r.path&&$('#dest'))$('#dest').value=r.path},
+ allswitch:()=>{allOff=!allOff;render()},allon:()=>{allOff=false;render()},
+ clean:()=>{clean=!clean;render()},
+ discard:()=>{const s=savedState();order=s.order;on=s.on;allOff=s.allOff;clean=false;view=weave(savedView,order);render()},
+ apply:async()=>{await call('apply',{order:orderPayload(),disableAll:allOff,stamp:D.stamp,clean});await call('layout',{seps,view});await load();toast('Saved. Start the game to use your new setup.')},
+ rescan:async()=>{await load(true);toast('Refreshed.')},
+ suggest:async()=>{const s=suggestion();if(!s.why.length)return ask('Auto-arrange','<p>I have nothing to change. For the clashes that are left, only you can say which mod you prefer.</p>','');
+  if(await ask('Auto-arrange',`<p>This is a simple rule of thumb, not a guarantee:</p><ul>${s.why.join('')}</ul><p>Nothing is saved until you press “Save to game”.</p>`,'Do this')){setOrder(s.order);render()}},
+ psave:async()=>{const n=$('#pname').value.trim();if(profiles[n]&&!await ask('Replace setup?',`<p>A setup called <b>${esc(n)}</b> already exists.</p>`,'Replace'))return;await call('profile-save',{name:n,order:orderPayload()});profiles=(await call('profiles')).profiles;render();toast('Setup saved.')},
+ pload:v=>{const p=profiles[v],ids=p.order.map(o=>o.name).filter(i=>mod(i)),rest=order.filter(i=>!ids.includes(i));setOrder([...ids,...rest]);for(const o of p.order)if(o.name in on)on[o.name]=o.enabled;for(const i of rest)on[i]=false;tab='mods';render();toast(`Setup “${v}” is ready${rest.length?`; ${rest.length} newer mod(s) are off`:''}. Press “Save to game” in the left bar.`)},
+ pdel:async v=>{if(await ask('Delete setup?',`<p>Delete the setup <b>${esc(v)}</b>? Your mods are not touched.</p>`,'Delete',true)){await call('profile-delete',{name:v});profiles=(await call('profiles')).profiles;render()}},
+ remove:async v=>{if(await ask('Remove this mod?',`<p><b>${esc(label(v))}</b> is moved out of the game into the manager's storage. You can bring it back from Backups.</p>`,'Remove',true)){await call('remove',{mod:v});sel=null;await load(true);toast('Mod removed. You can bring it back from Backups.')}},
+ restoremod:async(v,w)=>{await call('mod-restore',{slot:w,folder:v});await load(true);toast('Mod brought back.')},
+ restore:async v=>{if(await ask('Go back to this mod order?','<p>Your current order is saved first, so you can return. Unsaved changes are dropped.</p>','Go back')){await call('backup-restore',{name:v});await load();toast('Done. The older order is back.')}},
+ openmods:()=>call('open',{}),openmod:v=>call('open',{mod:v}),
+ pick:()=>$('#file').click(),
+ setgame:async()=>{await call('game',{path:$('#gp').value});G=null;found=null;await load();if(!D.needGame){tab='game';await loadGame()}},
+ quit:async()=>{if(changes()&&!await ask('Quit without saving?','<p>You have changes that are not applied to the game.</p>','Quit',true))return;await call('quit');document.body.innerHTML='<div class="empty" style="margin:auto">Mod Manager closed. You can close this window.</div>';D=null;window.close()}
+};
+
+let ctxPick=[],lastBtn=null;
+const ctxIds=()=>ctxPick.filter(mod);
+function sendDialog(move){
+ const ids=ctxIds();if(!ids.length)return;
+ let last='';try{last=localStorage.getItem('lastDest')||''}catch(e){}
+ const verb=move?'Move':'Copy',n=ids.length;
+ const names=ids.slice(0,8).map(i=>`<li>${esc(label(i))}</li>`).join('')+(n>8?`<li>…and ${n-8} more</li>`:'');
+ const done=ask(`${verb} ${n} mod${n>1?'s':''} to a folder`,`<p>${move?'The mods are taken out of the game and put in this folder.':'The mods stay in the game. A copy is put in this folder.'}</p><ul>${names}</ul><div style="display:flex;gap:6px"><input id="dest" style="flex:1" placeholder="Example: D:\\Mods backup" value="${esc(last)}"><button type="button" data-act="destbrowse">Browse…</button></div>`,verb);
+ done.then(async ok=>{if(!ok)return;const dest=($('#dest')?.value||dlgDest).trim();if(!dest)return toast('Choose a folder first.',true);
+  if(move&&changes())return toast('Save or cancel your changes first.',true);
+  try{localStorage.setItem('lastDest',dest)}catch(e){}
+  try{const r=await call('send-many',{mods:ids,dest,move});if(move){picked.clear();sel=null;await load(true)}
+   toast(r.skipped.length?`${verb==='Move'?'Moved':'Copied'} ${r.done.length}. Not done: ${r.skipped.length} (${r.skipped[0][1]})`:`${verb==='Move'?'Moved':'Copied'} ${r.done.length} mod${r.done.length>1?'s':''} to ${r.folder}`,!!r.skipped.length)}
+  catch(e){toast(e.message,true)}});
+ dlgDest='';$('#dest')?.addEventListener('input',e=>dlgDest=e.target.value)}
+let dlgDest='';
+const moreItems=()=>cb('allon2','✓','Switch all mods on')+cb('alloff2','✕','Switch all mods off')+'<hr>'+
+ `<div class="hd">Sort the list</div>`+[['','In game order'],['name','By name'],['type','By type'],['new','Newest first']].map(([k,t])=>cb('sortset',k===sortBy?'●':'○',t,'',k)).join('')+'<hr>'+
+ (seps.some(q=>!q.closed)?cb('foldall','▸','Fold all groups'):'')+(seps.some(q=>q.closed)?cb('unfoldall','▾','Open all groups'):'')+cb('export','⇩','Export list as text')+cb('reload','↻','Refresh');
+function hideCtx(){const c=$('#ctx');if(c)c.hidden=true}
+function showCtx(html,e){const c=$('#ctx');c.innerHTML=html;c.hidden=false;const w=c.offsetWidth,h=c.offsetHeight;
+ c.style.left=Math.max(4,Math.min(e.clientX,innerWidth-w-6))+'px';c.style.top=Math.max(4,Math.min(e.clientY,innerHeight-h-6))+'px'}
+const cb=(act,ic,t,cls='',v='')=>`<button class="${cls}" data-act="${act}" data-ctx="1"${v?` data-v="${esc(v)}"`:''}><span class="ic">${ic}</span>${t}</button>`;
+document.addEventListener('contextmenu',e=>{
+ if(!D||D.needGame||$('#dlg').open)return;
+ if(e.target.closest('input,textarea,select,[contenteditable="true"]'))return;
+ e.preventDefault();
+ if(tab!=='mods'){showCtx(cb('reload','↻','Refresh')+cb('tab','☰','Go to My mods','','mods'),e);return}
+ const r=e.target.closest('.row'),h=e.target.closest('.sep');
+ if(h){const id=h.dataset.id,x=sepOf(id),n=members(id).length;ctxPick=[...members(id)];
+  showCtx(`<div class="hd">Group: ${esc(x.name)} · ${n} mod${n===1?'':'s'}</div>`+
+   cb('grpon','✓','Switch all its mods on','',id)+cb('grpoff','✕','Switch all its mods off','',id)+cb('grppick','▣','Pick its mods','',id)+'<hr>'+
+   cb('grpfold',x.closed?'▾':'▸',x.closed?'Open this group':'Fold this group','',id)+(seps.some(q=>!q.closed)?cb('foldall','▸','Fold all groups'):'')+(seps.some(q=>q.closed)?cb('unfoldall','▾','Open all groups'):'')+'<hr>'+
+   cb('grpedit','✎','Rename or change colour…','',id)+cb('grpnewhere','+','New group above this one…','',id)+cb('grptop','⤒','Move group to top','',id)+cb('grpbottom','⤓','Move group to bottom','',id)+'<hr>'+
+   (n?cb('grpmove','↗','Move its mods to a folder…','',id)+cb('grpcopy','⧉','Copy its mods to a folder…','',id)+'<hr>':'')+
+   cb('grpungroup','−','Remove the heading (keep the mods)','',id)+(n?cb('grpdelmods','🗑',`Delete its ${n} mod${n===1?'':'s'}`,'bad',id):''),e);return}
+ if(r){const id=r.dataset.id;
+  if(!(picked.size>1&&picked.has(id))){picked=new Set([id]);sel=id;anchor=id;nxModView=null;render()}
+  ctxPick=[...picked];const n=ctxPick.length,one=n===1,A=analyse(),F=fights(A),w=one?[...(F.beatenBy[id]||[])]:[],l=one?[...(F.beats[id]||[])]:[];
+  showCtx(`<div class="hd">${one?esc(label(id)):`${n} mods picked`}</div>`+
+   cb('ctxon','✓','Switch on')+cb('ctxoff','✕','Switch off')+'<hr>'+
+   (w.length?cb('above','⇡',`Put above what overwrites it (${w.length})`,'win',id)+cb('pickwin','▣','Pick the mods that overwrite it','',id):'')+
+   (l.length?cb('below','⇣',`Put under what it overwrites (${l.length})`,'',id)+cb('pickbeaten','▣','Pick the mods it overwrites','',id):'')+
+   ((w.length||l.length)?'<hr>':'')+
+   cb('ctxtop','⤒','Move to top')+cb('ctxbottom','⤓','Move to bottom')+'<hr>'+
+   cb('ctxmove','↗','Move to folder…')+cb('ctxcopy','⧉','Copy to folder…')+
+   (one?cb('ctxopen','▤','Open its folder')+cb('ctxrename','✎','Rename')+cb('ctxcopymod','⧉','Make a copy'):'')+'<hr>'+
+   cb('ctxnewgroup','+','New group from '+(one?'this':'these'))+seps.slice(0,8).map(g=>cb('ctxtogroup','▸','Put in group: '+esc(g.name),'',g.id)).join('')+'<hr>'+
+   cb('ctxdel','🗑',one?'Delete this mod':`Delete these ${n} mods`,'bad'),e);return}
+ showCtx(cb('grpnew','+','New group')+cb('suggest','⚖','Auto-arrange')+cb('updates','⬆','Check for updates')+'<hr>'+moreItems()+
+  (changes()?'<hr>'+cb('apply','💾','Save to game')+cb('discard','↶','Cancel changes'):'')+(undoStack.length?cb('undo','↶','Undo last move'):''),e)});
+document.addEventListener('click',e=>{if(!e.target.closest('#ctx'))hideCtx();else if(e.target.closest('[data-ctx]'))setTimeout(hideCtx,0)},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideCtx()},true);
+window.addEventListener('blur',hideCtx);window.addEventListener('resize',hideCtx);
+document.addEventListener('scroll',hideCtx,true);
+async function install(file,replace,pick){
+ toast('Installing '+file.name+'…');
+ const r=await fetch(`/api/install?name=${encodeURIComponent(file.name)}${replace?'&replace=1':''}${pick?'&pick='+pick.join(','):''}`,{method:'POST',headers:{'X-Token':TOKEN},body:file});
+ const j=await r.json();if(!r.ok)throw new Error(j.error);
+ await afterInstall(j,(r,p)=>install(file,r,p),replace,pick);
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');
+ if(b){e.stopPropagation();lastBtn=b;guard(actions[b.dataset.act])(b.dataset.v,b.dataset.w);return}
+ const h=e.target.closest('.sep');if(h){const s=sepOf(h.dataset.id);s.closed=!s.closed;render();saveLayout();return}
+ const r=e.target.closest('.row');if(!r)return;const id=r.dataset.id;
+ if(e.ctrlKey||e.metaKey){if(sel&&!picked.size)picked.add(sel);picked.has(id)?picked.delete(id):picked.add(id);anchor=id}
+ else if(e.shiftKey&&(anchor||sel)){const keys=visible(analyse()).filter(k=>!isSep(k)),a=keys.indexOf(anchor||sel),b=keys.indexOf(id);picked=new Set(keys.slice(Math.min(a,b),Math.max(a,b)+1));getSelection().removeAllRanges()}
+ else{picked.clear();anchor=id;sel=id;nxModView=null;picked.add(sel)}
+ render()
+});
+document.addEventListener('input',e=>{if(e.target.id==='nxq')nxQ=e.target.value;if(e.target.id==='dq'){dq=e.target.value;$('#dllist').innerHTML=dlRows()}if(e.target.id==='q'){q=e.target.value;$('#list').innerHTML=rows(analyse())}else if(e.target.id==='fq'){fq=e.target.value;$('#flist').innerHTML=fileRows()}});
+document.addEventListener('keydown',guard(async e=>{if(e.key==='Enter'&&e.target.id==='nxq'){nxQ=e.target.value;await nxSearch()}else if(e.key==='Enter'&&e.target.id==='nxkey')await actions.nxconnect()}));
+document.addEventListener('keydown',e=>{if(tab!=='mods'||!sel||$('#dlg').open||/INPUT|TEXTAREA|SELECT|BUTTON|SUMMARY/.test(e.target.tagName))return;
+ if(e.key===' '){e.preventDefault();const ids=picked.size>1?[...picked]:[sel],v=!on[sel];ids.forEach(i=>on[i]=v);render()}
+ else if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();const d=e.key==='ArrowUp'?-1:1;if(e.ctrlKey)step(sel,d);else{const keys=visible(analyse()).filter(k=>!isSep(k)),n=keys[keys.indexOf(sel)+d];if(n){sel=n;picked=new Set([n]);anchor=n;render();document.querySelector('.row.sel')?.scrollIntoView({block:'nearest'})}}}
+ else if(e.key==='Escape'){picked.clear();render()}});
+
+document.addEventListener('keydown',e=>{if(!D||D.needGame||tab!=='mods'||$('#dlg').open||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'){e.preventDefault();const keys=visible(analyse()).filter(k=>!isSep(k));picked=new Set(keys);anchor=keys[0]||null;if(!sel)sel=keys[0]||null;render();toast(keys.length+' mods picked. Right-click for more.')}
+ else if(e.key==='Delete'&&(picked.size||sel)){e.preventDefault();ctxPick=picked.size?[...picked]:[sel];guard(actions.ctxdel)()}});
+document.addEventListener('keydown',e=>{if(!D||D.needGame||$('#dlg').open)return;
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&tab==='mods'&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();actions.undo()}
+ else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();if(!$('#savebar').hidden)$('#savebar [data-act=apply]')?.click()}
+ else if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();if(tab!=='mods'){tab='mods';render()}$('#q')?.focus()}});
+document.addEventListener('change',guard(async e=>{const t=e.target;if(t.dataset?.opt){OPT=await call('options',{name:t.dataset.opt,value:t.checked});toast('Saved.');return}
+ if(t.id==='cat'){cat=t.value;render()}else if(t.id==='filt'){filt=t.value;render()}else if(t.id==='merge'){showMerge=t.checked;render()}
+ else if(t.id==='posn'){move(sel,(parseInt(t.value,10)||1)-1)}
+ else if(t.id==='note'){const id=$('#detail').dataset.id,v=t.value;mod(id).note=v;await call('note',{mod:id,note:v});toast('Note saved.')}
+ else if(t.id==='nxq'){nxQ=t.value}
+ else if(t.id==='sort'){sortBy=t.value;render()}else if(t.id==='fshared'){fshared=t.checked;render()}
+ else if(t.id==='bgroup'&&t.value==='__new'){t.value='';actions.bgrpnew()}else if(t.id==='bgroup'&&t.value){snap();const ms=view.filter(k=>picked.has(k)),g=t.value;view=view.filter(k=>!picked.has(k));let i=view.indexOf(g)+1;while(i<view.length&&!isSep(view[i]))i++;view.splice(i,0,...ms);picked.clear();relayout()}
+ else if(['icat','iver','inex'].includes(t.id)){const id=$('#detail').dataset.id;await call('info',{mod:id,category:$('#icat').value,version:$('#iver').value,nexus:$('#inex').value});document.activeElement?.blur();await load(true);toast('Saved.')}
+ else if(t.id==='file'&&t.files[0]){const f=t.files[0];t.value='';await install(f)}}));
+document.addEventListener('toggle',e=>{const k=e.target.dataset?.key;if(k)e.target.open?open.add(k):open.delete(k)},true);
+const clearMarks=()=>document.querySelectorAll('.over,.under').forEach(x=>x.classList.remove('over','under'));
+let dragY=null,scrollRaf=0;
+function autoscroll(){
+ if(!dragId||dragY==null){scrollRaf=0;return}
+ const v=$('#view'),r=v.getBoundingClientRect(),tb=v.querySelector(':scope>.tools'),top=r.top+(tb?tb.offsetHeight:0),zone=130,max=40;
+ let dy=0;
+ if(dragY<top+zone)dy=-max*Math.min(1,(top+zone-dragY)/zone);
+ else if(dragY>r.bottom-zone)dy=max*Math.min(1,(dragY-(r.bottom-zone))/zone);
+ if(dy)v.scrollTop+=dy;
+ scrollRaf=requestAnimationFrame(autoscroll)}
+document.addEventListener('dragstart',e=>{const r=e.target.closest?.('.row,.sep');if(r){if(filtering()){e.preventDefault();toast('Clear the search and filters to drag mods.',true);return}dragId=r.dataset.id;dragY=e.clientY;dragCur=null;if(!followRaf)followRaf=requestAnimationFrame(followDrag);e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragId);if(!scrollRaf)scrollRaf=requestAnimationFrame(autoscroll)}});
+document.addEventListener('drag',e=>{if(dragId&&e.clientY)dragY=e.clientY});
+document.addEventListener('dragover',e=>{
+ if(e.dataTransfer.types.includes('Files')){e.preventDefault();$('#drop')?.classList.add('hot');return}
+ if(dragId)dragY=e.clientY;
+ const r=e.target.closest?.('.row,.sep');if(!dragId)return;
+ if(!r){if(e.target.closest?.('#list'))e.preventDefault();return}
+ e.preventDefault();clearMarks();const box=r.getBoundingClientRect();r.classList.add(e.clientY<box.top+box.height/2?'over':'under')});
+document.addEventListener('drop',guard(async e=>{
+ e.preventDefault();
+ if(e.dataTransfer.files.length){$('#drop')?.classList.remove('hot');if(D&&!D.needGame)await install(e.dataTransfer.files[0]);return}
+ const r=e.target.closest?.('.row,.sep');clearMarks();const id=dragId;dragId=null;dragY=null;dragCur=null;if(!id)return;
+ let target,after;
+ if(r){if(r.dataset.id===id)return;const box=r.getBoundingClientRect();after=e.clientY>=box.top+box.height/2;target=r.dataset.id}
+ else if(e.target.closest?.('#list')){const ks=visible(analyse());target=ks[ks.length-1];after=true;if(!target||target===id)return}
+ else return;
+ /* a closed group travels with its mods; picked mods travel together */
+ const keys=isSep(id)?(sepOf(id).closed?[id,...members(id)]:[id]):picked.size>1&&picked.has(id)?[...picked]:[id];
+ place(keys,target,after)}));
+document.addEventListener('dragend',()=>{dragId=null;dragY=null;dragCur=null;clearMarks();askLines()});
+setInterval(async()=>{if(!D)return;try{const r=await call('ping');if(r.running!==running){running=r.running;if(!running&&!changes())await load();else render()}}catch(e){}},15000);
+window.addEventListener('beforeunload',e=>{if(changes())e.preventDefault()});
+guard(async()=>{await load();if(!D.needGame){NX=await call('nx-status');await loadGame();loadLinks().catch(()=>{});if(D.welcome){tab='game';render()}if(NX.connected)call('nx-social').then(s=>{NX.social=s;render()}).catch(()=>{});render();if(OPT.selfupdate!==false)checkSelf(false).catch(()=>{});if(NX.connected&&OPT.autoupdate!==false&&Date.now()/1000-NX.checked>6*3600)await checkUpdates(false)}})();
+</script>
+</body>
+</html>
