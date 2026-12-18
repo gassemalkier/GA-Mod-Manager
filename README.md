@@ -57,18 +57,6 @@ Connect your Nexus Mods account in the manager to:
 
 The manager notices and offers to switch all your mods off with one button, and back on later. If something goes wrong, **Make report** builds one zip you can send to whoever is helping you. Your Nexus key is never included.
 
-## New versions
-
-The manager tells you when a newer release is out. Nothing is downloaded unless you press **Update now**.
-
-## Good to know
-
-- Install [7-Zip](https://www.7-zip.org/) to add `.7z` or `.rar` mods.
-- The game is found automatically (Steam, GOG, Xbox). If not, choose its folder in the manager.
-- Your Nexus key is stored encrypted for your Windows user and is sent only to Nexus.
-- The installed version keeps your data in `%LOCALAPPDATA%\GA Mod Manager`.
-- The manager compares files. It cannot see how a mod looks or behaves in the game.
-
 ## Run from the source files
 
 Install [Python 3](https://www.python.org/downloads/), put the files in one folder and double-click `Start_GA_Mod_Manager.bat`. Run this way, your data is kept in the `data` folder next to the files. The setup file is built with NSIS from `setup/launcher.nsi` and `setup/setup.nsi`.
