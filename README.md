@@ -33,7 +33,3 @@ Nothing changes in the game until you press **Save to game**.
 ![Guide](screenshot-guide.png)
 
 <sub>The screenshots use sample mods and a sample account.</sub>
-
-## Run from the source files
-
-Install [Python 3](https://www.python.org/downloads/), keep the files in one folder and double-click `Start_GA_Mod_Manager.bat`. The setup file is built with NSIS using `setup/build_setup.ps1`.
