@@ -18,6 +18,8 @@ GHAZI = {'id': 'ghaziao', 'name': 'GhaziAO Core', 'nexus': '4874',
 NEEDS_GHAZI = {'4870': 'fastboot', '4875': 'betterrefiners', '4876': 'dialogueskip', '4881': 'quickfeet', '4885': 'scannerandvisor'}
 # mods that need Nozavolochen but whose files do not show it (from its Nexus page: "Mods using this mod")
 NEEDS_NOZA = {'4697': 'biggeritemgrids', '4706': 'introskip', '4707': 'modwarningskip', '4721': 'updatenotesskip', '4741': 'nearbywarpcountdownskip'}
+# mods that bring their own program file, by Nexus number: (name, file in Binaries). Found by themselves even if the mod was installed some other way
+OWN_FILES = {'4860': ('Realistic Star Systems', 'xinput9_1_0.dll')}
 ASI_NAMES = ('winmm.dll', 'dinput8.dll', 'version.dll', 'dxgi.dll', 'xinput9_1_0.dll')
 
 

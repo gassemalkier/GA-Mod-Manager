@@ -508,6 +508,25 @@ class Manager:
                 if h['installed'] or h.get('off') or kind == 'ghaziao':
                     found_helpers[kind] = dict(h, usedBy=[])
         reg = self.load_json('native.json', {})
+        changed = False
+        for key, (pretty, fname) in helpers.OWN_FILES.items():      # a known mod's own file that was never registered (installed by hand, or by an older manager)
+            ids = [m['id'] for m in mods if m['nexus'] == key or squash(m['folder']).startswith(squash(pretty))]
+            rec = reg.get(fname.lower())
+            if not ids or (rec and rec.get('plugin')):
+                continue
+            if rec is None:
+                found = next((p for p in (self.game / 'Binaries' / (fname + x) for x in ('', helpers.OFF_OWN, helpers.OFF))
+                              if p.is_file() and not self.known_holder(p, True)), None)
+                if not found:
+                    continue
+                rec = reg[fname.lower()] = {'file': fname, 'name': pretty, 'base': squash(pretty), 'nexus': key, 'sha': helpers.sha(found), 'mods': []}
+                changed = True
+            for i in ids:
+                if i not in rec['mods']:
+                    rec['mods'].append(i)
+                    changed = True
+        if changed:
+            self.save_json('native.json', reg)
         noza = helpers.status(self.game, 'nozavolochen')
         for rec in reg.values():
             kind = 'own:' + rec['file']
