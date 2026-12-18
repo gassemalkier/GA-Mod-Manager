@@ -143,7 +143,8 @@ def info(path, cache):
         paks = [p.stat().st_size for p in (path / 'GAMEDATA' / 'PCBANKS').glob('*.pak')]
         out.update(paks=len(paks), pakSize=sum(paks))
         out['helpers'] = sorted(p.name for p in (path / 'Binaries').iterdir()
-                                if p.name.lower() in ('version.dll', 'winmm.dll', 'dinput8.dll', 'dxgi.dll') or
+                                if re.sub(r'\.off(-mod)?$', '', p.name.lower()) in
+                                ('version.dll', 'winmm.dll', 'dinput8.dll', 'dxgi.dll', 'xinput9_1_0.dll') or
                                 p.suffix.lower() in ('.asi', '.mods'))
     except OSError:
         pass

@@ -31,6 +31,7 @@ class Window:
         self.busy = self.polling = self.auto = False
         self.chosen = {'category': '', 'note': ''}
         self.pick = []
+        self.native = False
         self.fields = None
         self.centred = self.reported = False
         self.ontop = True
@@ -233,6 +234,19 @@ class Window:
                     self.question = None
                     self.install(dict(self.chosen, pick=self.pick))
             self.buttons(('Install', picked, 'primary'), ('Cancel', self.root.destroy))
+        elif q and q.get('native'):
+            self.label(self.body, '%s comes with %s that the mod needs:' % (
+                q.get('mod', ''), 'program files' if len(q['native']) > 1 else 'a program file'), INK, BOLD).pack(anchor='w')
+            for f in q['native']:
+                self.label(self.body, '•  %s (%s): %s' % (f['file'], size(f['size']), 'stays inside the mod folder, loaded by Nozavolochen'
+                                                         if f['where'] == 'plugin' else "goes in the game's Binaries folder")).pack(anchor='w')
+            self.label(self.body, 'It runs inside the game, so only install it if you trust where you got the mod. '
+                                  'You can switch it off or delete it later in the manager (Helper programs).').pack(anchor='w', pady=(6, 0))
+
+            def accept():
+                self.question, self.native = None, True
+                self.install(dict(self.chosen, pick=self.pick or None, native=True))
+            self.buttons(('Install it', accept, 'primary'), ('Cancel', self.root.destroy))
         elif q and q.get('exists'):
             self.label(self.body, '%s is already installed. Replace it?' % ', '.join(q['exists']), INK, BOLD).pack(
                 padx=40, pady=(8, 0))
@@ -240,7 +254,7 @@ class Window:
 
             def replace():
                 self.question = None
-                self.install(dict(self.chosen, replace=True, pick=self.pick or None))
+                self.install(dict(self.chosen, replace=True, pick=self.pick or None, native=self.native))
             self.buttons(('Replace', replace, 'primary'), ('Keep the old one', self.root.destroy))
         elif j['state'] == 'downloading':
             self.label(self.body, j['name'], INK, BOLD).pack(anchor='w')

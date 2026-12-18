@@ -1,5 +1,7 @@
 """GA Mod Manager - local web server and window. Standard library only."""
+import csv
 import json
+import re
 import os
 import secrets
 import subprocess
@@ -190,9 +192,9 @@ def nexus_api(action, body):
         else:
             with LOCK:
                 result = manager.install(Path(j['file']).name, manager.download_path(j['file']),
-                                         bool(body.get('replace')), body.get('pick') or None)
+                                         bool(body.get('replace')), body.get('pick') or None, bool(body.get('native')))
                 if 'installed' in result:
-                    for name in result['installed']:
+                    for name in result.get('mods', result['installed']):
                         if j['category']:
                             manager.set_meta(name.upper(), {'category': j['category']})
                         if j['note']:
@@ -246,6 +248,46 @@ def update_api(action, body):
             os.startfile(str(target))  # noqa: the normal setup window
         return {'file': target.name}
     raise engine.ModError('Unknown action.')
+
+
+ARCHIVE_EXT = ('.zip', '.rar', '.7z')
+
+
+def open_archives(m):
+    """Archives that are open right now in WinRAR or 7-Zip (their command line names the file; the window title is the fallback).
+    Used when a file dragged out of those programs cannot be read by the browser."""
+    if os.name != 'nt':
+        return []
+    found = []
+
+    def add(text):
+        path = Path(text.strip().strip('"'))
+        if not path.is_absolute():
+            path = next((p for _, p, _ in m.archives() if p.name.lower() == path.name.lower()), path)
+        if path.is_absolute() and path.suffix.lower() in ARCHIVE_EXT and path.is_file() and str(path) not in found:
+            found.append(str(path))
+
+    try:
+        r = subprocess.run(['powershell', '-NoProfile', '-NonInteractive', '-Command',
+                            "Get-CimInstance Win32_Process -Filter \"Name='WinRAR.exe' OR Name='7zFM.exe'\" | ForEach-Object { $_.CommandLine }"],
+                           capture_output=True, text=True, errors='replace', timeout=20, creationflags=0x08000000)
+        for line in r.stdout.splitlines():
+            for arg in re.findall(r'"([^"]+)"|(\S+)', line):
+                add(arg[0] or arg[1])
+    except (OSError, subprocess.SubprocessError):
+        pass
+    if not found:
+        for exe in ('WinRAR.exe', '7zFM.exe'):
+            try:
+                r = subprocess.run(['tasklist', '/v', '/fo', 'csv', '/nh', '/fi', 'IMAGENAME eq ' + exe], capture_output=True,
+                                   text=True, errors='replace', timeout=15, creationflags=0x08000000)
+            except (OSError, subprocess.SubprocessError):
+                continue
+            for row in csv.reader(r.stdout.splitlines()):
+                if len(row) >= 9 and row[0].lower() == exe.lower():
+                    title = re.sub(r'\s*(?:-\s*(?:WinRAR|7-Zip).*|\(evaluation copy\).*)$', '', row[-1].strip()).rstrip('\\')
+                    add(title)
+    return found
 
 
 def api(action, body):
@@ -338,6 +380,12 @@ def api(action, body):
         return {'backups': m.backups(), 'removed': m.removed(), 'copies': m.copies()}
     elif action == 'backup-restore':
         m.restore_backup(body['name'])
+    elif action == 'helper-switch':
+        return m.helper_switch(str(body['kind']), bool(body['on']))
+    elif action == 'helper-together':
+        return m.helper_together(str(body['kind']), bool(body['on']))
+    elif action == 'helper-remove':
+        m.helper_remove(str(body['kind']))
     elif action == 'remove':
         m.remove(body['mod'])
     elif action == 'remove-many':
@@ -351,13 +399,20 @@ def api(action, body):
     elif action == 'downloads-folder':
         m.set_downloads(body['path'])
     elif action == 'download-install':
-        result = m.install(body['file'], m.download_path(body['file']), body.get('replace', False), body.get('pick'))
+        result = m.install(body['file'], m.download_path(body['file']), body.get('replace', False), body.get('pick'), bool(body.get('native')))
         if 'installed' in result:
             nx.forget_file(body['file'], installed=True)
         return result
     elif action == 'download-delete':
         m.delete_download(body['file'])
         nx.forget_file(body['file'])
+    elif action == 'winrar-archives':
+        return {'files': open_archives(m)}
+    elif action == 'install-open-archive':
+        path = str(body.get('path', ''))
+        if path not in open_archives(m):          # only an archive that is open in WinRAR / 7-Zip right now
+            raise engine.ModError('That archive is not open in WinRAR or 7-Zip any more.')
+        return m.install(Path(path).name, Path(path), body.get('replace', False), body.get('pick'), bool(body.get('native')))
     elif action == 'download-folder-open':
         if os.name == 'nt':
             os.startfile(str(m.downloads_dir()))  # noqa
@@ -454,7 +509,7 @@ class Handler(BaseHTTPRequestHandler):
                         if not manager.valid_game():
                             raise engine.ModError('Game folder is not set.')
                         pick = [int(i) for i in q['pick'][0].split(',') if i] if 'pick' in q else None
-                        result = manager.install(name, path, q.get('replace') == ['1'], pick)
+                        result = manager.install(name, path, q.get('replace') == ['1'], pick, q.get('native') == ['1'])
             else:
                 body = json.loads(self.rfile.read(length) or b'{}')
                 if action == 'browse':

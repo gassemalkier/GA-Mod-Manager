@@ -43,7 +43,7 @@ h3.sec{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--
 .row.over{box-shadow:inset 0 3px 0 var(--accent)}.row.under{box-shadow:inset 0 -3px 0 var(--accent)}
 .grip{color:#aab1c2;cursor:grab;user-select:none}.pos{color:var(--soft);font-variant-numeric:tabular-nums;text-align:right;font-size:12px}
 .name,.say{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.name{font-weight:600}.name small{font-weight:400;color:var(--soft);margin-left:7px}
-.say{font-size:12.5px;color:var(--soft)}.say.red{color:var(--red)}.say.amber{color:var(--amber)}.say.green{color:var(--green)}
+.say{font-size:12.5px;color:var(--soft)}.say.red{color:var(--red)}.say.amber{color:var(--amber)}.say.green{color:var(--green)}.say.need{font-size:14px;font-weight:700}.switch.on.needs{background:#f08a1c}.switch.on.needs::after{box-shadow:0 0 0 2px #fff6}
 .moves{display:flex;gap:3px}.moves button{padding:0 7px;font-size:11.5px;line-height:19px}
 .switch{width:30px;height:17px;border-radius:20px;background:#c9cfdc;border:0;padding:0;position:relative}
 .switch::after{content:"";position:absolute;width:13px;height:13px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left .12s}.switch.on{background:#1f9460}.switch.on::after{left:15px}
@@ -403,6 +403,8 @@ function status(A,id){const i=A.info[id],m=mod(id);
  if(upd(id))return ['amber','New version on Nexus: '+upd(id).version];
  if(!on[id])return ['','Switched off'];
  if(allOff)return ['','Off (all mods are off)'];
+ const lack=D.helpers.find(h=>!h.installed&&h.usedBy.includes(id));
+ if(lack)return ['red need','NEEDS '+lack.name+(lack.off?' (switched off)':' (not installed)')];
  if(i.dead)return ['red','Does nothing now: replaced by mods above'];
  const ps=clashesOf(A).filter(p=>p.a===id||p.b===id),lose=ps.filter(p=>p.winner!==id),warn=D.issues.find(x=>x.mod===id&&x.level!=='info');
  if(lose.length)return [lose.every(reviewed)?'':'red',`Partly replaced by ${list(lose.map(p=>label(p.winner)))}`];
@@ -435,7 +437,7 @@ function rows(A){const keys=visible(A);if(!keys.length)return '<div class="empty
  const m=mod(id),p=rank(id),[c,t]=status(A,id),pr=pairs.find(x=>x.a===id||x.b===id),rel=pr&&id!==sel?(pr.winner===sel?'beats':'beaten'):'';
  const say=rel?(rel==='beats'?'The selected mod is used instead of this':'This is used instead of the selected mod'):t;
  return `<div class="row ${on[id]?'':'off'} ${sel===id?'sel':''} ${picked.size>1&&picked.has(id)?'picked':''} ${rel}" draggable="${!filtering()}" data-id="${esc(id)}">
- <span class="grip" title="Drag to move">${filtering()?'':'⠿'}</span><span class="pos">${p+1}</span><button class="switch ${on[id]?'on':''}" data-act="toggle" data-v="${esc(id)}" title="Switch ${on[id]?'off':'on'}" aria-label="Switch ${esc(m.folder)} ${on[id]?'off':'on'}"></button>
+ <span class="grip" title="Drag to move">${filtering()?'':'⠿'}</span><span class="pos">${p+1}</span><button class="switch ${on[id]?'on':''} ${c.includes('need')&&on[id]?'needs':''}" data-act="toggle" data-v="${esc(id)}" title="${c.includes('need')?esc(t)+'. ':''}Switch ${on[id]?'off':'on'}" aria-label="Switch ${esc(m.folder)} ${on[id]?'off':'on'}"></button>
  <div class="name" title="${esc(m.folder)}"><span class="nm">${esc(m.folder)}</span>${m.version&&!m.folder.toLowerCase().includes(String(m.version).toLowerCase())?`<small>v${esc(m.version)}</small>`:''}${upd(id)?`<button class="upd" data-act="getupd" data-v="${esc(id)}" title="New version on Nexus. Press to get it.">⬆ ${esc(upd(id).version)}</button>`:''}</div>
  <div class="cat"><span class="chip">${esc(m.category)}</span></div>
  <div class="say ${rel?(rel==='beats'?'green':'red'):c} ${on[id]&&!allOff?'':'offsay'}" title="${esc(say)}">${esc(say)}</div>
@@ -450,7 +452,8 @@ function viewMods(A){
  <select id="filt" aria-label="Show">${[['','Show all'],['on','Only on'],['off','Only off'],['upd','Only with updates'],['clash','Only with clashes'],['nolink','Only not linked to Nexus'],['issue','Only with warnings']].map(([k,t])=>`<option value="${k}" ${k===filt?'selected':''}>${t}</option>`).join('')}</select>
  <button data-act="grpnew" title="A heading to keep your list tidy">+ Group</button><button data-act="suggest" title="A simple rule of thumb for the clashes">Auto-arrange</button><button data-act="updates" title="Ask Nexus for newer versions">Check updates</button><button data-act="moremenu" title="More">⋯</button></div>
  <div id="bulk">${bulkBar()}</div></div>
-<div class="box" id="list">${rows(A)}</div>`}
+<div class="box" id="list">${rows(A)}</div>
+<h3 class="sec">Helper programs</h3><div class="box" id="helpbox">${helperList()}</div>`}
 function bulkBar(){if(picked.size<2)return '';
  return `<div class="bulk"><b>${picked.size} picked</b><button class="small" data-act="bon">On</button><button class="small" data-act="boff">Off</button><button class="small" data-act="btop">To top</button><button class="small" data-act="bbot">To bottom</button><button class="small" data-act="bmove">Move…</button><button class="small" data-act="bcopy">Copy…</button>
  <select id="bgroup"><option value="">Group…</option><option value="__new">New group from these…</option>${seps.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</select><button class="small danger" data-act="bdel">Delete</button><button class="link" data-act="bclear">Clear</button></div>`}
@@ -692,10 +695,17 @@ let OPT={},unl=null,reqs=null;
 const needCount=()=>D.helpers.filter(h=>!h.installed&&h.usedBy.some(i=>on[i])).length+(reqs?reqs.list.filter(r=>r.state==='missing').length:0);
 async function loadLinks(){if(!D||D.needGame)return;unl=(await call('unlinked')).mods;reqs=await call('nx-requirements');render()}
 const names=ids=>ids.filter(i=>mod(i)).map(i=>`<button class="link" data-act="show" data-v="${esc(i)}">${esc(label(i))}</button>`).join(' · ');
+function sharedBox(){
+ const groups={};D.helpers.filter(h=>h.sharedFile).forEach(h=>(groups[h.sharedFile]=groups[h.sharedFile]||[]).push(h));
+ return Object.entries(groups).map(([f,hs])=>{const tog=hs.find(h=>h.canTogether);
+  return `<div class="item share"><span class="dot amber"></span><div class="txt"><b>Same file name: only one can run</b><p>${hs.map(h=>esc(h.name)).join(' and ')} both need <b>${esc(f)}</b> in the Binaries folder. You can keep both installed. Choose which one runs, and the other is switched off.</p>
+  <div class="choose">${hs.map(h=>`<button class="small ${h.installed?'chosen':''}" data-act="helppick" data-v="${esc(h.id)}">${h.installed?'● ':'○ '}${esc(h.name)}</button>`).join('')}<button class="small ${hs.every(h=>!h.installed)?'chosen':''}" data-act="helppick" data-v="none:${esc(f)}">${hs.every(h=>!h.installed)?'● ':'○ '}None</button></div>
+  ${tog?`<p style="margin-top:8px">Advanced: <button class="link" data-act="helptogether" data-v="${esc(tog.id)}" data-w="1">try running both together (not proven)</button></p>`:''}</div></div>`}).join('')}
+const helperList=()=>D.helpers.length?sharedBox()+D.helpers.map(helperCard).join(''):'<div class="empty">None of your mods needs a helper program that I know about.</div>';
 function helperCard(h){
  const failed=Object.entries(h.results||{}).filter(([k,v])=>!v[0]);
- const run=!h.installed?'':!h.time?'<p>Start the game once to see if it works.</p>':failed.length?`<p style="color:var(--red)">Last game start (${esc(h.time)}): ${failed.map(([k,v])=>`<b>${esc(k)}</b> was not applied: ${esc(v[1]||'no reason given')}`).join('; ')}. The mod using it may need an update.</p>`:`<p>Last game start (${esc(h.time)}): everything it was asked to do worked.</p>`;
- return `<div class="item"><span class="dot ${h.installed?'green':'amber'}"></span><div class="txt"><b>${esc(h.name)} ${esc(h.version||'')}: ${h.installed?'installed':'MISSING'}</b><p>${h.installed?'Found in the game\'s Binaries folder.':esc(h.blocked||h.how)}</p>${run}<p>Needed by: ${names(h.usedBy)}</p></div><div class="acts">${h.nexus?`<button class="small ${h.installed?'':'primary'}" data-act="nexus" data-v="${h.nexus}">Its Nexus page</button>`:`<button class="small" data-act="openurl" data-v="${esc(h.site)}">Its web page</button>`}<button class="small" data-act="binaries">Open Binaries folder</button></div></div>`}
+ const run=!h.installed||h.id!=='nozavolochen'?'':!h.time?'<p>Start the game once to see if it works.</p>':failed.length?`<p style="color:var(--red)">Last game start (${esc(h.time)}): ${failed.map(([k,v])=>`<b>${esc(k)}</b> was not applied: ${esc(v[1]||'no reason given')}`).join('; ')}. The mod using it may need an update.</p>`:`<p>Last game start (${esc(h.time)}): everything it was asked to do worked.</p>`;
+ return `<div class="item"><span class="dot ${h.installed?'green':'amber'}"></span><div class="txt"><b>${esc(h.name)} ${esc(h.version||'')}: ${h.installed?'installed':h.off?'SWITCHED OFF':'MISSING'}</b><p>${h.installed?'Found in the game\'s Binaries folder.':h.off?(h.activeName?`Switched off, because <b>${esc(h.activeName)}</b> is running and uses the same file name. The mods that need this one will not work. Switch it on and the other one turns off.`:'It is installed but switched off, so the mods that need it will not work.'):esc(h.blocked||h.how)}</p>${run}${h.usedBy.length?`<p>Needed by: ${names(h.usedBy)}</p>`:'<p>No mod in your list needs it right now.</p>'}</div><div class="acts">${h.plugin?`<button class="small" data-act="helptogether" data-v="${esc(h.id)}" data-w="" title="Put the file back in Binaries">Run alone again</button>`:''}${h.installed||h.off?`<button class="switch ${h.installed?'on':''}" data-act="helpswitch" data-v="${esc(h.id)}" data-w="${h.installed?'':'1'}" title="Switch ${h.installed?'off':'on'}" aria-label="Switch ${esc(h.name)} ${h.installed?'off':'on'}"></button><button class="small danger" data-act="helpdel" data-v="${esc(h.id)}">Delete</button>`:''}${h.nexus?`<button class="small ${h.installed?'':'primary'}" data-act="nexus" data-v="${esc(h.nexus)}">Its Nexus page</button>`:h.site?`<button class="small" data-act="openurl" data-v="${esc(h.site)}">Its web page</button>`:''}<button class="small" data-act="binaries">Open Binaries folder</button></div></div>`}
 function reqRow(r){const site=r.url?new URL(r.url).hostname:'';
  return `<div class="item"><span class="dot ${r.state==='installed'?'green':r.state==='missing'?'amber':''}"></span><div class="txt"><b>${esc(r.name)}: ${r.state==='installed'?'installed':r.state==='missing'?'not found':'outside Nexus, check yourself'}</b>${r.notes?`<p>${esc(r.notes)}</p>`:''}<p>Asked for by: ${names(r.usedBy)}</p></div><div class="acts">${r.external?(r.url?`<button class="small" data-act="openurl" data-v="${esc(r.url)}">Open ${esc(site)}</button>`:''):`<button class="small ${r.state==='missing'?'primary':''}" data-act="nexus" data-v="${esc(r.mod)}">Its Nexus page</button>`}</div></div>`}
 function unlRow(m){return `<div class="item"><span class="dot ${m.own?'':'amber'}"></span><div class="txt"><b>${esc(m.folder)}</b><p>${esc(m.why)}</p>${m.fix?`<p>${esc(m.fix)}</p>`:''}</div><div class="acts">${m.own?`<button class="small" data-act="notown" data-v="${esc(m.id)}">Undo</button>`:`<button class="small primary" data-act="nxfind" data-v="${esc(m.id)}">Find on Nexus</button><button class="small" data-act="linkpaste" data-v="${esc(m.id)}">Paste address</button><button class="small" data-act="own" data-v="${esc(m.id)}">Not from Nexus</button>`}</div></div>`}
@@ -703,9 +713,9 @@ function viewLinks(){
  if(!unl)return '<div class="narrow"><div class="box empty">Looking…</div></div>';
  const open_=unl.filter(m=>!m.own&&mod(m.id)),own=unl.filter(m=>m.own&&mod(m.id));
  return `<div class="narrow">${guide('Some mods need <b>another program or mod</b> to work. And updates can only be checked for mods <b>linked</b> to their Nexus page.')}
- <h3 class="sec">Helper programs</h3><div class="box">${D.helpers.length?D.helpers.map(helperCard).join(''):'<div class="empty">None of your mods needs a helper program that I know about.</div>'}</div>
+ <h3 class="sec">Helper programs</h3><div class="box">${helperList()}</div>
  <div class="tools"><button class="small" data-act="recheck">Check again</button></div>
- <h3 class="sec">What your mods' Nexus pages ask for</h3><div class="box">${!reqs||!reqs.time?'<div class="empty">Not checked yet. This needs a connected Nexus account.</div>':reqs.list.length?reqs.list.map(reqRow).join(''):'<div class="empty">Their pages list nothing extra.</div>'}</div>
+ <h3 class="sec">What your mods' Nexus pages ask for</h3><div class="box">${!reqs||(!reqs.time&&!reqs.list.length)?'<div class="empty">Not checked yet. This needs a connected Nexus account.</div>':reqs.list.length?reqs.list.map(reqRow).join(''):'<div class="empty">Their pages list nothing extra.</div>'}</div>
  <div class="tools"><button class="small primary" data-act="reqcheck">Ask Nexus now</button>${reqs?.time?`<span style="color:var(--soft)">Last asked ${day(reqs.time)}</span>`:''}</div>
  <h3 class="sec">Not linked to Nexus (${open_.length})</h3><div class="box">${open_.length?open_.map(unlRow).join(''):'<div class="empty">✓ Every mod is linked or marked.</div>'}</div>
  ${own.length?`<h3 class="sec">Marked as not from Nexus (${own.length})</h3><div class="box">${own.map(unlRow).join('')}</div>`:''}</div>`}
@@ -756,13 +766,15 @@ document.addEventListener('change',guard(async e=>{if(e.target.id!=='sfile')retu
 const follow=id=>requestAnimationFrame(()=>{const r=document.querySelector(`#list [data-id="${CSS.escape(id)}"]`);if(!r)return;r.scrollIntoView({block:'center',behavior:'smooth'});r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),1400)});
 function move(id,to){const i=rank(id);if(i<0)return;to=Math.max(0,Math.min(order.length-1,to));if(to===i)return render();place([id],order[to],to>i);follow(id)}
 function step(id,d){if(filtering())return toast('Clear the search and filters to move mods.',true);const keys=visible(analyse()),k=keys[keys.indexOf(id)+d];if(k)place([id],k,d>0)}
-async function dlInstall(file,replace,pick){toast('Installing '+file+'…');const j=await call('download-install',{file,replace,pick});return afterInstall(j,(r,p)=>dlInstall(file,r,p),replace,pick)}
+let nativeOK=false;
+async function dlInstall(file,replace,pick){toast('Installing '+file+'…');const j=await call('download-install',{file,replace,pick,native:nativeOK});return afterInstall(j,(r,p)=>dlInstall(file,r,p),replace,pick)}
 async function afterInstall(j,again,replace,pick){
+ if(j.native){const ok=await ask('This mod brings a program file',`<p><b>${esc(j.mod)}</b> comes with ${j.native.length>1?'program files':'a program file'} that the mod needs to work:</p><ul>${j.native.map(f=>`<li><b>${esc(f.file)}</b> (${size(f.size)}): ${f.where==='plugin'?'stays inside the mod folder, loaded by Nozavolochen':'goes in the game\'s <b>Binaries</b> folder'}</li>`).join('')}</ul><p>It runs inside the game, so only install it if you trust where you got the mod.${j.native.some(f=>f.where!=='plugin')?' You can switch it off or delete it later in <b>Helper programs</b>.':' Switch the whole mod off in <b>My mods</b> to stop it.'}</p>`,'Install it');if(!ok)return;nativeOK=true;try{return await again(replace,pick)}finally{nativeOK=false}}
  if(j.choose){const html='<p>This download holds several folders. Tick the ones you want.</p>'+j.choose.map((c,i)=>`<label style="display:block;padding:2px 0"><input type="checkbox" class="pk" value="${i}"> <b>${esc(c.name)}</b> <span class="path">${esc(c.where)}</span></label>`).join('');
   const done=ask('Choose what to install',html,'Install'),d=$('#dlg');let chosen=[];d.onchange=()=>chosen=[...d.querySelectorAll('.pk:checked')].map(x=>+x.value);
   const ok=await done;d.onchange=null;if(ok&&chosen.length)return again(replace,chosen);return}
  if(j.exists){if(await ask('Already installed',`<p><b>${j.exists.map(esc).join(', ')}</b> already exists. Replace it? The old copy is kept in Backups.</p>`,'Replace'))return again(true,pick);return}
- await load(true);if(tab==='install')dl=await call('downloads');render();toast('Installed: '+j.installed.join(', ')+'. It is in “My mods”.');return j.installed}
+ await load(true);if(tab==='install')dl=await call('downloads');render();toast('Installed: '+j.installed.join(', ')+'. It is in “My mods”.'+(j.note?' '+j.note:''));return j.installed}
 async function groupDialog(s){
  const colors=['#8b93a7','#3f51d6','#1f9460','#d98e1c','#c2423b','#8e4bbd','#1786a8'];let name=s?.name||'',color=s?.color||colors[0],del=false;
  const done=ask(s?'Edit group':'New group',`<p>Name</p><input id="gname" style="width:100%" maxlength="50" value="${esc(name)}" placeholder="e.g. Graphics, My own mods"><p>Colour</p><div style="display:flex;gap:9px">${colors.map(c=>`<label class="swatch" style="background:${c}"><input type="radio" name="gc" value="${c}" ${c===color?'checked':''}></label>`).join('')}</div>${s?'<p><label><input type="checkbox" id="gdel"> Delete this group (the mods stay)</label></p>':''}`,'Save');
@@ -780,6 +792,10 @@ const actions={
  recheck:async()=>{await load(true);await loadLinks();toast('Checked again.')},
  reqcheck:async()=>{NX=await call('nx-status');if(!NX.connected){tab='account';render();return toast('Connect your Nexus account first.',true)}toast('Asking Nexus…');reqs=await call('nx-requirements',{refresh:true});render()},
  binaries:()=>call('open-binaries'),
+ helpswitch:async(v,w)=>{let r;try{r=await call('helper-switch',{kind:v,on:!!w})}catch(e){return toast(e.message,true)}await load(true);render();toast(w?'Switched on.'+(r&&r.note?' '+r.note+' was switched off, because it uses the same file name.':''):'Switched off.')},
+ helppick:async v=>{const hs=D.helpers;try{if(v.startsWith('none:')){for(const h of hs.filter(x=>x.sharedFile===v.slice(5)&&x.installed))await call('helper-switch',{kind:h.id,on:false})}else if(!hs.find(x=>x.id===v)?.installed)await call('helper-switch',{kind:v,on:true})}catch(e){return toast(e.message,true)}await load(true);render();toast('Done.')},
+ helptogether:async(v,w)=>{const h=D.helpers.find(x=>x.id===v);if(w&&!await ask('Run together with Nozavolochen',`<p>Both <b>${esc(h.name)}</b> and Nozavolochen want the same file name, <b>xinput9_1_0.dll</b>, and only one can be in Binaries.</p><p>I will move this file out of Binaries into a folder in <b>MODS</b> and rename it. Nozavolochen then loads it as a plugin. You can undo this with the same button.</p><p><b>This is a new way and not proven.</b> After starting the game, check that the mod's effect works. If it does not, press the button again.</p>`,'Do it'))return;let r;try{r=await call('helper-together',{kind:v,on:!!w})}catch(e){return toast(e.message,true)}await load(true);render();toast(w?(r&&r.note?'Done. '+r.note:'Done. Install Nozavolochen too if you have not.'):'Moved back to Binaries.'+(r&&r.note?' '+r.note:''))},
+ helpdel:async v=>{const h=D.helpers.find(x=>x.id===v);if(!await ask('Delete '+h.name,`<p>This takes <b>${esc(h.name)}</b> out of the game's Binaries folder. The mods that need it will stop working.</p><p>A copy is kept in the manager's data folder.</p>`,'Delete',true))return;try{await call('helper-remove',{kind:v})}catch(e){return toast(e.message,true)}await load(true);render();toast('Deleted.')},
  openurl:v=>call('nx-url',{url:v}),
  own:async v=>{await call('own',{mod:v,own:true});await load(true);await loadLinks()},
  notown:async v=>{await call('own',{mod:v,own:false});await load(true);await loadLinks()},
@@ -984,9 +1000,49 @@ document.addEventListener('click',e=>{if(!e.target.closest('#ctx'))hideCtx();els
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hideCtx()},true);
 window.addEventListener('blur',hideCtx);window.addEventListener('resize',hideCtx);
 document.addEventListener('scroll',hideCtx,true);
+/* a folder or several loose files (dragged out of WinRAR or Explorer) are packed into a zip in memory and installed like a download */
+const crcTable=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=crcTable[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function makeZip(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+ for(const f of files){const nm=enc.encode(f.path),crc=crc32(f.data),h=new DataView(new ArrayBuffer(30));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint32(14,crc,true);h.setUint32(18,f.data.length,true);h.setUint32(22,f.data.length,true);h.setUint16(26,nm.length,true);
+  parts.push(h.buffer,nm,f.data);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint32(16,crc,true);c.setUint32(20,f.data.length,true);c.setUint32(24,f.data.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+  cd.push(c.buffer,nm);off+=30+nm.length+f.data.length}
+ const size=cd.reduce((a,b)=>a+(b.byteLength??b.length),0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,size,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...cd,e.buffer],{type:'application/zip'})}
+/* files dragged out of WinRAR are temporary and may be locked for a moment: try again a few times */
+async function readBytes(getFile){
+ let last;for(let i=0;i<12;i++){try{const f=await getFile();return new Uint8Array(await f.arrayBuffer())}catch(e){last=e;if(i===1)toast('Waiting for the file to be released…');await new Promise(r=>setTimeout(r,500))}}
+ {const er=new Error('I could not read the file you dragged. If you dragged it out of WinRAR, extract it to a folder first, or drag the .zip / .rar file itself. ('+(last&&last.name||'read error')+')');er.unreadable=true;throw er}}
+async function walk(entry,base,out){
+ if(entry.isFile){out.push({path:base+entry.name,data:await readBytes(()=>new Promise((res,rej)=>entry.file(res,rej)))})}
+ else if(entry.isDirectory){const rd=entry.createReader();let all=[];for(;;){const part=await new Promise((res,rej)=>rd.readEntries(res,rej));if(!part.length)break;all=all.concat(part)}for(const c of all)await walk(c,base+entry.name+'/',out)}}
+async function installOpenArchive(replace,pick){
+ const {files}=await call('winrar-archives');
+ if(!files.length)return false;
+ let path=files[0];
+ if(files.length>1){let sel=0;const done=ask('Which archive?','<p>Dropping straight out of WinRAR does not work in the browser. These archives are open:</p>'+files.map((f,i)=>`<label style="display:block;padding:2px 0"><input type="radio" name="oa" value="${i}" ${i?'':'checked'}> <b>${esc(f.split('\\').pop())}</b></label>`).join(''),'Use this one'),d=$('#dlg');d.onchange=()=>sel=+(d.querySelector('[name=oa]:checked')?.value||0);if(!await done)return true;path=files[sel]}
+ else if(!await ask('Install from the open archive?',`<p>The browser cannot take files dragged out of WinRAR. <b>${esc(path.split('\\').pop())}</b> is open in WinRAR. Install it?</p><p>You will be asked which folders inside it to install.</p>`,'Install'))return true;
+ const run=async(r,p)=>{toast('Installing '+path.split('\\').pop()+'…');const j=await call('install-open-archive',{path,replace:r,pick:p,native:nativeOK});return afterInstall(j,run,r,p)};
+ await run(replace,pick);return true}
+async function installDropped(dt){
+ try{return await installDropped2(dt)}catch(e){if(e.unreadable&&await installOpenArchive())return;throw e}}
+async function installDropped2(dt){
+ const items=[...(dt.items||[])].map(i=>i.webkitGetAsEntry?.()).filter(Boolean),files=[...dt.files];
+ const archive=files.length===1&&/\.(zip|rar|7z)$/i.test(files[0].name)&&!(items[0]?.isDirectory);
+ if(archive){const f=files[0];if(f.size>4e8){await readBytes(async()=>f.slice(0,1));return install(f)}const data=await readBytes(async()=>f);return install(new File([data],f.name,{type:f.type}))}
+ let packed=[];
+ if(items.length){for(const en of items)await walk(en,'',packed)}
+ else for(const f of files)packed.push({path:f.name,data:await readBytes(async()=>f)});
+ if(!packed.length)throw new Error('I could not read what you dropped. Try dropping the .zip, .rar or .7z file.');
+ if(packed.reduce((a,f)=>a+f.data.length,0)>1.5e9)throw new Error('That is too big.');
+ const top=items.length===1&&items[0].isDirectory?items[0].name:(files[0]?.name||'Dropped mod').replace(/\.[^.]+$/,'');
+ const blob=makeZip(packed);return install(new File([blob],top+'.zip',{type:'application/zip'}));
+}
 async function install(file,replace,pick){
  toast('Installing '+file.name+'…');
- const r=await fetch(`/api/install?name=${encodeURIComponent(file.name)}${replace?'&replace=1':''}${pick?'&pick='+pick.join(','):''}`,{method:'POST',headers:{'X-Token':TOKEN},body:file});
+ const r=await fetch(`/api/install?name=${encodeURIComponent(file.name)}${replace?'&replace=1':''}${nativeOK?'&native=1':''}${pick?'&pick='+pick.join(','):''}`,{method:'POST',headers:{'X-Token':TOKEN},body:file});
  const j=await r.json();if(!r.ok)throw new Error(j.error);
  await afterInstall(j,(r,p)=>install(file,r,p),replace,pick);
 }
@@ -1037,14 +1093,14 @@ function autoscroll(){
 document.addEventListener('dragstart',e=>{const r=e.target.closest?.('.row,.sep');if(r){if(filtering()){e.preventDefault();toast('Clear the search and filters to drag mods.',true);return}dragId=r.dataset.id;dragY=e.clientY;dragCur=null;if(!followRaf)followRaf=requestAnimationFrame(followDrag);e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragId);if(!scrollRaf)scrollRaf=requestAnimationFrame(autoscroll)}});
 document.addEventListener('drag',e=>{if(dragId&&e.clientY)dragY=e.clientY});
 document.addEventListener('dragover',e=>{
- if(e.dataTransfer.types.includes('Files')){e.preventDefault();$('#drop')?.classList.add('hot');return}
+ if(e.dataTransfer.types.includes('Files')){e.preventDefault();e.dataTransfer.dropEffect='copy';$('#drop')?.classList.add('hot');return}
  if(dragId)dragY=e.clientY;
  const r=e.target.closest?.('.row,.sep');if(!dragId)return;
  if(!r){if(e.target.closest?.('#list'))e.preventDefault();return}
  e.preventDefault();clearMarks();const box=r.getBoundingClientRect();r.classList.add(e.clientY<box.top+box.height/2?'over':'under')});
 document.addEventListener('drop',guard(async e=>{
  e.preventDefault();
- if(e.dataTransfer.files.length){$('#drop')?.classList.remove('hot');if(D&&!D.needGame)await install(e.dataTransfer.files[0]);return}
+ if(!dragId&&(e.dataTransfer.files.length||e.dataTransfer.types.includes('Files'))){$('#drop')?.classList.remove('hot');if(D&&!D.needGame)await installDropped(e.dataTransfer);return}
  const r=e.target.closest?.('.row,.sep');clearMarks();const id=dragId;dragId=null;dragY=null;dragCur=null;if(!id)return;
  let target,after;
  if(r){if(r.dataset.id===id)return;const box=r.getBoundingClientRect();after=e.clientY>=box.top+box.height/2;target=r.dataset.id}
@@ -1053,6 +1109,7 @@ document.addEventListener('drop',guard(async e=>{
  /* a closed group travels with its mods; picked mods travel together */
  const keys=isSep(id)?(sepOf(id).closed?[id,...members(id)]:[id]):picked.size>1&&picked.has(id)?[...picked]:[id];
  place(keys,target,after)}));
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)$('#drop')?.classList.remove('hot')});
 document.addEventListener('dragend',()=>{dragId=null;dragY=null;dragCur=null;clearMarks();askLines()});
 setInterval(async()=>{if(!D)return;try{const r=await call('ping');if(r.running!==running){running=r.running;if(!running&&!changes())await load();else render()}}catch(e){}},15000);
 window.addEventListener('beforeunload',e=>{if(changes())e.preventDefault()});

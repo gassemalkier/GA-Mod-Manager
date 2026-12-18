@@ -642,7 +642,7 @@ class Nexus:
 
     def _installed_files(self):
         """Names of archives whose mod is already installed."""
-        meta = self.m.load_json('meta.json', {}).values()
+        meta = self.m.installed_meta()
         used = {m.get('source') for m in meta}
         have = {(m.get('nexus'), m.get('base')) for m in meta if m.get('nexus')}
         return used, have

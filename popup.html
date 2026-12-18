@@ -26,10 +26,10 @@ const TOKEN=location.hash.slice(1),JOB=new URLSearchParams(location.search).get(
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function call(a,b){const r=await fetch('/api/'+a,{method:'POST',headers:{'X-Token':TOKEN,'Content-Type':'application/json'},body:JSON.stringify(b||{})});const j=await r.json();if(!r.ok)throw new Error(j.error||'Error');return j}
 const size=b=>!b?'…':b>1048576?(b/1048576).toFixed(2)+' MB':(b/1024).toFixed(2)+' KB';
-let S=null,shown='',working=false,problem='',question=null,pick=[];
+let S=null,shown='',working=false,problem='',question=null,pick=[],native=false;
 const val=()=>({category:$('#cat')?.value||'',note:$('#note')?.value||''});
 function draw(){
- const j=S.job,k=[j.state,j.installed,j.name,j.size,j.total,!!question,problem,S.running].join('|');
+ const j=S.job,k=[j.state,j.installed,j.name,j.size,j.total,JSON.stringify(question),problem,S.running].join('|');
  if(j.state==='downloading'&&shown.startsWith('downloading')){const pc=j.total?Math.round(j.done*100/j.total):0;$('#pc').style.width=pc+'%';$('#pt').textContent=pc+'% · '+size(j.done)+' of '+size(j.total)+' · '+size(j.speed)+'/s';return}
  if(k===shown)return;const keep=$('#cat')?val():null;shown=k;
  const folder=j.source==='folder';
@@ -44,6 +44,7 @@ function draw(){
  if(j.source==='test')body='<div class="msg green">✓ It works (browser version of the window).</div><div class="acts"><button class="p" data-a="drop">Close</button></div>';
  else if(j.installed)body=`<div class="msg green">✓ ${esc(j.installed)} is installed.</div><p style="text-align:center">Open the manager to set its place, then press “Save to game”.</p><div class="acts"><button class="p" data-a="close">Close</button></div>`;
  else if(question?.choose)body=`<p><b>This download holds several folders.</b> Tick the ones you want.</p>${question.choose.map((c,i)=>`<label class="pk" style="text-align:left;color:inherit"><input type="checkbox" value="${i}">${esc(c.name)} <small>${esc(c.where)}</small></label>`).join('')}<div class="acts"><button class="p" data-a="picked">Install</button><button data-a="close">Cancel</button></div>`;
+ else if(question?.native)body=`<p><b>${esc(question.mod)}</b> comes with ${question.native.length>1?'program files':'a program file'} that the mod needs:</p><ul>${question.native.map(f=>`<li><b>${esc(f.file)}</b> (${size(f.size)}): ${f.where==='plugin'?'stays inside the mod folder, loaded by Nozavolochen':'goes in the game\'s Binaries folder'}</li>`).join('')}</ul><p>It runs inside the game, so only install it if you trust where you got the mod. You can switch it off or delete it later in the manager (Helper programs).</p><div class="acts"><button class="p" data-a="native">Install it</button><button data-a="close">Cancel</button></div>`;
  else if(question?.exists)body=`<p style="text-align:center"><b>${question.exists.map(esc).join(', ')}</b> is already installed. Replace it?<br>The old copy is kept under Undo.</p><div class="acts"><button class="p" data-a="replace">Replace</button><button data-a="close">Keep the old one</button></div>`;
  else if(j.state==='downloading')body=`<b>${esc(j.name)}</b><div class="bar"><i id="pc" style="width:0"></i></div><div id="pt">Starting…</div><div class="acts"><button data-a="cancel">Cancel</button></div>`;
  else if(j.state==='failed')body=`<b>${esc(j.name)}</b><div class="msg red">${esc(j.error)}</div><div class="acts">${j.mod&&!folder?'<button class="p" data-a="retry">Try again</button>':''}<button data-a="close">Close</button></div>`;
@@ -73,7 +74,8 @@ document.addEventListener('click',async e=>{const a=e.target.dataset?.a;if(!a)re
   if(a==='cancel'){auto=false;await call('nx-cancel',{job:JOB})}
   if(a==='retry'){await call('pop-start',{job:JOB,...(chosen||{})});auto=true}
   if(a==='install'){chosen=val();return install(chosen)}
-  if(a==='replace')return install({...chosen,replace:true,pick});
+  if(a==='native'){native=true;question=null;return install({...chosen,pick:pick.length?pick:null,native})}
+  if(a==='replace')return install({...chosen,replace:true,pick:pick.length?pick:null,native});
   if(a==='picked'){pick=[...document.querySelectorAll('.pk input:checked')].map(x=>+x.value);if(!pick.length)return;question=null;return install({...chosen,pick})}
  }catch(x){problem=x.message;shown=''}
  await tick()});

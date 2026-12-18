@@ -212,7 +212,7 @@ def report(m, version, words=''):
             found.append('- %s + %s: %s' % (p['a'], p['b'], ', '.join(bad[:6])))
     L += found or ['none']
     L += ['', 'HELPER PROGRAMS']
-    L += ['- %s: %s %s' % (h['name'], 'installed' if h['installed'] else 'missing', h['version'])
+    L += ['- %s: %s %s' % (h['name'], 'installed' if h['installed'] else 'switched off' if h.get('off') else 'missing', h['version'])
           for h in scan['helpers']] or ['none needed']
 
     files = {'report.txt': '\r\n'.join(L)}

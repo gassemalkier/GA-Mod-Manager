@@ -421,7 +421,7 @@ class Manager:
                 if ext == '.mxml' and not upper.endswith('LOCTABLE.MXML'):
                     issue('error', mid, 'One file will be ignored', '%s ends in .MXML. The game only reads this kind of file if it ends in .EXML.' % rel)
                     continue
-                if ext in DOC_EXT or ext == '.mxml':
+                if ext in DOC_EXT or ext in ('.mxml', '.dll'):
                     continue
                 game_files += 1
                 if '/' not in rel:
@@ -438,14 +438,15 @@ class Manager:
                 else:
                     units += 1
                     targets.setdefault(upper, []).append((mid, 'replace', path, None))
-            need = helpers.needed(files, toml)
+            need = helpers.needed(files, toml) + helpers.by_name(folder.name, meta.get(mid, {}).get('nexus', ''))
             for kind in need:
                 h = found_helpers.get(kind) or found_helpers.setdefault(kind, dict(helpers.status(self.game, kind), usedBy=[]))
-                h['usedBy'].append(mid)
+                if mid not in h['usedBy']:
+                    h['usedBy'].append(mid)
                 on_now = entries.get(mid, {}).get('enabled', True)
                 if not h['installed']:
-                    issue('error' if on_now else 'info', mid, 'Helper missing: ' + h['name'],
-                          h['blocked'] or 'This mod does nothing without it. ' + h['how'], 'helper:' + kind)
+                    issue('error' if on_now else 'info', mid, ('Helper switched off: ' if h.get('off') else 'Helper missing: ') + h['name'],
+                          h['blocked'] or ('This mod does nothing without it. ' + ('It is switched off in the Helper programs list below the mods.' if h.get('off') else h['how'])), 'helper:' + kind)
                     continue
                 failed = ['%s (%s)' % (i, h['results'][i][1] or 'no reason given') for i in helpers.patch_ids(toml)
                           if i in h['results'] and not h['results'][i][0]]
@@ -501,7 +502,43 @@ class Manager:
                 issue('warn', None, 'Two versions of the same mod are on', ', '.join(active) + '. Switch one of them off.')
 
         self.cache = {k: v for k, v in self.cache.items() if k[1] in self.sigs}    # forget removed files
-        self.last = {'needGame': False, 'helpers': list(found_helpers.values()), 'game': str(self.game), 'mods': mods, 'pairs': self.compare(targets, issues),
+        for kind in ('ghaziao', 'nozavolochen', 'asi'):     # helpers that are installed show up even if no mod needs them yet
+            if kind not in found_helpers:
+                h = helpers.status(self.game, kind)
+                if h['installed'] or h.get('off') or kind == 'ghaziao':
+                    found_helpers[kind] = dict(h, usedBy=[])
+        reg = self.load_json('native.json', {})
+        noza = helpers.status(self.game, 'nozavolochen')
+        for rec in reg.values():
+            kind = 'own:' + rec['file']
+            plugin = bool(rec.get('plugin'))
+            path, on = self.own_locate(rec)
+            users = [m for m in rec.get('mods', []) if any(x['id'] == m for x in mods)]
+            installed = bool(path and on and (noza['installed'] or not plugin))
+            how = ('It runs through Nozavolochen. Install Nozavolochen too (see Helper programs) and keep both switched on.' if plugin
+                   else 'This file came with the mod. Install the mod again from your Downloads to put it back.')
+            h = {'id': kind, 'installed': installed, 'off': bool(path and not on), 'blocked': '', 'version': '', 'time': '', 'results': {},
+                 'name': '%s (%s)' % (rec['name'], rec['file']), 'nexus': str(rec.get('nexus') or ''),
+                 'site': 'https://www.nexusmods.com/nomanssky/mods/%s' % rec['nexus'] if rec.get('nexus') else '',
+                 'file': rec['file'], 'how': how, 'usedBy': users, 'plugin': plugin,
+                 'canTogether': rec['file'].lower() == 'xinput9_1_0.dll'}
+            found_helpers[kind] = h
+            if not installed:
+                for m in users:
+                    on_now = entries.get(m, {}).get('enabled', True)
+                    issue('error' if on_now else 'info', m, ('Helper switched off: ' if h['off'] else 'Helper missing: ') + h['name'],
+                          'This mod does nothing without it. ' + ('It is switched off in the Helper programs list below the mods.' if h['off'] else how), 'helper:' + kind)
+        groups = {}                    # helpers that need the same file name: only one of them can run
+        for h in found_helpers.values():
+            f = (h.get('file') or '').lower()
+            if f and not h.get('plugin') and (h['installed'] or h.get('off')):
+                groups.setdefault(f, []).append(h)
+        for f, hs in groups.items():
+            if len(hs) > 1:
+                active = next((x['name'] for x in hs if x['installed']), '')
+                for x in hs:
+                    x.update(sharedFile=f, activeName=active, shares=[y['name'] for y in hs if y is not x])
+        self.last = {'needGame': False,  'helpers': list(found_helpers.values()), 'game': str(self.game), 'mods': mods, 'pairs': self.compare(targets, issues),
                 'targets': [[t, [[u[0], u[1]] for u in users]] for t, users in sorted(targets.items())],
                 'layout': self.load_json('layout.json', {'seps': [], 'view': []}),
                 'issues': issues, 'disableAll': bool(s and s['disable_all']), 'stamp': s['stamp'] if s else None,
@@ -665,7 +702,7 @@ class Manager:
         except OSError:
             pass
 
-    def install(self, filename, archive, replace=False, pick=None):
+    def install(self, filename, archive, replace=False, pick=None, native=False):
         self.require_closed()
         filename = Path(filename.replace('\\', '/')).name
         ext = os.path.splitext(filename)[1].lower()
@@ -685,22 +722,31 @@ class Manager:
                 except (zipfile.BadZipFile, RuntimeError, NotImplementedError) as e:
                     raise ModError('Could not open the zip: %s' % e)
             else:
-                exe = next((p for p in (r'C:\Program Files\7-Zip\7z.exe', r'C:\Program Files (x86)\7-Zip\7z.exe',
-                                        shutil.which('7z') or '') if p and os.path.isfile(p)), None)
-                if not exe:
-                    raise ModError('7-Zip was not found, so only .zip files can be installed.')
-                r = subprocess.run([exe, 'x', '-y', '-p-', '-o' + str(out), str(archive)], capture_output=True,
-                                   creationflags=0x08000000 if os.name == 'nt' else 0)
-                if r.returncode != 0:
-                    raise ModError('7-Zip could not extract this file (damaged or password protected).')
+                self.extract_other(archive, out, ext)
             everything = list(out.rglob('*'))
             if any(p.is_symlink() for p in everything):
                 raise ModError('The archive contains links. Not installed.')
             bad = [p.name for p in everything if p.suffix.lower() in PROGRAMS]
-            if bad:
-                raise ModError('This archive contains program files (%s). Those are not normal game mods, so I will not install them.' % ', '.join(bad[:4]))
+            known = helpers.known_helper(everything)
+            if known and not self.find_roots(out, 'x'):
+                return self.install_core(known[1], filename, known[0])
             info = self.file_info(filename)
             roots = self.find_roots(out, info['name'] or os.path.splitext(filename)[0])
+            progs = [p for p in everything if p.is_file() and p.suffix.lower() in PROGRAMS]
+            if progs and not roots:
+                raise ModError('This archive contains program files (%s). Those are not normal game mods, so I will not install them.' % ', '.join(sorted({p.name for p in progs})[:4]))
+            # a mod may bring its own .dll for the Binaries folder, next to its mod folders (not inside them)
+            natives = [p for p in progs if p.suffix.lower() == '.dll' and not any(r in p.parents for _, r in roots)
+                       and len(p.relative_to(out).parts) <= 2]
+            # a Nozavolochen mod names its own plugin .dll in mod.toml (plugin = "File.dll"); it stays inside the mod folder
+            plugins = []
+            for _, r in roots:
+                toml = r / 'mod.toml'
+                named = re.search(r'^\s*plugin\s*=\s*"([^"/\\]+)"', self.cached('text', toml, read_text), re.M) if toml.is_file() else None
+                if named:
+                    plugins += [p for p in progs if p.parent == r and p.name.lower() == named[1].lower()]
+            if len(natives) + len(plugins) != len(progs):
+                raise ModError('This archive contains program files (%s). Those are not normal game mods, so I will not install them.' % ', '.join(sorted({p.name for p in progs if p not in natives and p not in plugins})[:4]))
             if not roots:
                 raise ModError('No game mod files found inside (nothing like GLOBALS, METADATA, TEXTURES or .EXML/.MBIN).')
             names = [n.upper() for n, _ in roots]
@@ -713,6 +759,21 @@ class Manager:
                     raise ModError('Nothing was chosen.')
             if len(names) != len(set(names)):
                 raise ModError('Two of the chosen options have the same folder name. Choose only one of them.')
+            if natives:
+                reg = self.load_json('native.json', {})
+                for p in natives:
+                    if reg.get(p.name.lower(), {}).get('plugin'):
+                        continue
+                    for suffix in ('', helpers.OFF, helpers.OFF_OWN):
+                        cur = self.game / 'Binaries' / (p.name + suffix)
+                        if cur.is_file() and helpers.sha(cur) != helpers.sha(p) and not self.known_holder(cur, True) and \
+                                reg.get(p.name.lower(), {}).get('base') != squash(info['name']):
+                            raise ModError('The Binaries folder already has a different file called %s (from another mod or program). '
+                                           'Only one can be there. I did not install anything.' % p.name)
+            if (natives or plugins) and not native:
+                return {'native': [{'file': p.name, 'size': p.stat().st_size, 'where': 'binaries'} for p in natives] +
+                                  [{'file': p.name, 'size': p.stat().st_size, 'where': 'plugin'} for p in plugins],
+                        'mod': info['name'] or filename}
             clash = [name for name, _ in roots if any(p.name.upper() == name.upper() for p in self.mods_dir.iterdir())]
             if clash and not replace:
                 return {'exists': clash}
@@ -720,11 +781,247 @@ class Manager:
                 if name in clash:
                     self.park(self.mod_folder(name))
                 shutil.move(str(src), str(self.mods_dir / name))
+            notes = []
+            if natives:
+                reg = self.load_json('native.json', {})
+                for p in natives:
+                    plug = reg.get(p.name.lower(), {}).get('plugin')
+                    d = (self.mods_dir / plug['folder']) if plug else self.game / 'Binaries'
+                    fn = plug['file'] if plug else p.name
+                    d.mkdir(parents=True, exist_ok=True)
+                    holder = '' if plug else self.known_holder(d / fn)          # Nozavolochen or Core already has this file name
+                    for suffix in ('', helpers.OFF_OWN, helpers.OFF):
+                        old = d / (fn + suffix)
+                        if old.is_file() and not self.known_holder(old, True):    # remove an older copy of this mod's own file
+                            old.unlink()
+                    shutil.copy2(str(p), str(d / (fn + (helpers.OFF_OWN if holder else ''))))
+                    if holder:
+                        notes.append('%s already uses the file name %s, so this mod\'s file was installed switched OFF. '
+                                     'Switch it on in Helper programs when you want it (the other one then turns off).' % (holder, fn))
+                    reg[p.name.lower()] = {'plugin': plug} if plug else {}
+                    reg[p.name.lower()] |= {'file': p.name, 'name': info['name'] or os.path.splitext(filename)[0], 'base': squash(info['name']),
+                                           'nexus': info['nexus'], 'sha': helpers.sha(p), 'mods': [n.upper() for n, _ in roots]}
+                self.save_json('native.json', reg)
             for name, _ in roots:
                 self.set_meta(name.upper(), {'version': info['version'], 'nexus': info['nexus'], 'source': filename,
                                              'stamp': info.get('stamp', 0), 'base': squash(info['name']),
                                              'installed': time.strftime('%Y-%m-%d')})
-            return {'installed': [n for n, _ in roots]}
+            return {'installed': [n for n, _ in roots] + ([', '.join(p.name for p in natives) + ' (in Binaries)'] if natives else []),
+                    'mods': [n for n, _ in roots], 'note': ' '.join(notes)}
+
+    # ---- helpers that came with a mod (kind "own:<file>") may live in Binaries, or inside Nozavolochen as a plugin
+    def own_rec(self, kind):
+        return self.load_json('native.json', {}).get(kind[4:].lower())
+
+    def own_dir(self, rec):
+        return (self.mods_dir / rec['plugin']['folder']) if rec.get('plugin') else (self.game / 'Binaries')
+
+    def own_file(self, rec):
+        return rec['plugin']['file'] if rec.get('plugin') else rec['file']
+
+    def known_holder(self, path, any_suffix=False):
+        """Name of the known helper (Nozavolochen, GhaziAO Core) whose file this is, else ''."""
+        if not path.is_file():
+            return ''
+        data = helpers._read(path)
+        base = path.name[:-len(helpers.OFF)] if any_suffix and path.name.endswith(helpers.OFF) else path.name
+        for kind in ('nozavolochen', 'ghaziao'):
+            if base.lower() in [n.lower() for n in helpers._names(kind)] and any(m in data for m in helpers._marks(kind)):
+                return helpers.status(self.game, kind)['name']
+        return ''
+
+    def own_locate(self, rec):
+        d, f = self.own_dir(rec), self.own_file(rec)
+        suffixes = (('', True), ('.off', False)) if rec.get('plugin') else (('', True), (helpers.OFF_OWN, False), (helpers.OFF, False))
+        for suffix, on in suffixes:
+            path = d / (f + suffix)
+            if path.is_file() and (rec.get('plugin') or not rec.get('sha') or helpers.sha(path) == rec['sha']):
+                return path, on
+        return None, False
+
+    def free_name(self, name, keep):
+        """Make the file name `name` in Binaries free by switching off whichever known helper holds it. Returns its name."""
+        cur = self.game / 'Binaries' / name
+        if not cur.is_file():
+            return ''
+        data = helpers._read(cur)
+        for kind in ('nozavolochen', 'ghaziao'):
+            if kind != keep and name.lower() in [n.lower() for n in helpers._names(kind)] and any(m in data for m in helpers._marks(kind)):
+                off = cur.with_name(name + helpers.OFF)
+                if off.exists():
+                    raise ModError('%s is already stored switched off in Binaries. Delete it first.' % helpers.status(self.game, kind)['name'])
+                cur.rename(off)
+                return helpers.status(self.game, kind)['name']
+        rec = self.load_json('native.json', {}).get(name.lower())
+        if rec and not rec.get('plugin') and not keep.startswith('own:') and (not rec.get('sha') or helpers.sha(cur) == rec['sha']):
+            off = cur.with_name(name + helpers.OFF_OWN)
+            if off.exists():
+                raise ModError('The mod file %s is already stored switched off in Binaries. Delete it first.' % name)
+            cur.rename(off)
+            return rec['name']
+        raise ModError('A file called %s is already in the Binaries folder (another program or mod). Only one can use that name. I did not change anything.' % name)
+
+    def helper_together(self, kind, on):
+        """Move a mod's own xinput9_1_0.dll into a mod folder, so Nozavolochen loads it as a plugin and the file name is free."""
+        self.require_closed()
+        reg = self.load_json('native.json', {})
+        rec = reg.get(kind[4:].lower())
+        if not rec:
+            raise ModError('I do not know this helper.')
+        binaries = self.game / 'Binaries'
+        note = ''
+        try:
+            if on:
+                if rec.get('plugin'):
+                    return {'note': ''}
+                path, was_on = self.own_locate(rec)
+                if not path:
+                    raise ModError('The file is not in the Binaries folder. Install the mod again first.')
+                folder = re.sub(r'[<>:"/\\|?*]', '', rec['name']).strip(' .') + ' (plugin)'
+                file = re.sub(r'[^A-Za-z0-9]+', '', rec['name']) + '.dll'
+                dest = self.mods_dir / folder
+                if dest.exists() and not (dest / file).exists() and not (dest / (file + helpers.OFF)).exists():
+                    raise ModError('A folder called "%s" already exists in MODS. Rename or remove it first.' % folder)
+                dest.mkdir(parents=True, exist_ok=True)
+                shutil.move(str(path), str(dest / (file + ('' if was_on else helpers.OFF))))
+                rec['plugin'] = {'folder': folder, 'file': file}
+                noza, noza_on = helpers.locate(self.game, 'nozavolochen')
+                if noza and not noza_on and not (binaries / helpers.NOZA['file']).exists():
+                    helpers.set_on(self.game, 'nozavolochen', True)   # the file name is free now, so both can run
+                    note = 'Nozavolochen was switched on too.'
+            else:
+                if not rec.get('plugin'):
+                    return {'note': ''}
+                path, was_on = self.own_locate(rec)
+                taken = (binaries / rec['file']).exists()
+                target = binaries / (rec['file'] + ('' if was_on and not taken else helpers.OFF_OWN))
+                if path:
+                    if target.exists():
+                        raise ModError('A switched-off copy of %s is already in Binaries. Delete it first.' % rec['file'])
+                    shutil.move(str(path), str(target))
+                    if was_on and taken:
+                        note = 'Another helper already uses the file name %s, so this one is back in Binaries switched OFF. Choose which one runs in Helper programs.' % rec['file']
+                folder = self.mods_dir / rec['plugin']['folder']
+                try:
+                    folder.rmdir()
+                except OSError:
+                    pass
+                rec.pop('plugin')
+        except OSError as e:
+            raise ModError('Could not move the file: %s' % e)
+        reg[kind[4:].lower()] = rec
+        self.save_json('native.json', reg)
+        self.last = None
+        return {'note': note}
+
+    def helper_switch(self, kind, on):
+        """Switch a helper on or off. Two helpers that need the same file name cannot both be on: the other one goes off."""
+        self.require_closed()
+        note = ''
+        try:
+            if kind.startswith('own:'):
+                rec = self.own_rec(kind)
+                path, now = self.own_locate(rec) if rec else (None, False)
+                if not path:
+                    raise ModError('I could not find the file.')
+                if bool(on) != now:
+                    if rec.get('plugin'):
+                        path.rename(path.with_name(path.name + '.off') if now else path.with_name(path.name[:-4]))
+                    elif on:
+                        note = self.free_name(rec['file'], kind)
+                        path.rename(path.with_name(rec['file']))
+                    else:
+                        path.rename(path.with_name(rec['file'] + helpers.OFF_OWN))
+            else:
+                path, now = helpers.locate(self.game, kind)
+                if path and on and not now:
+                    note = self.free_name(path.name[:-len(helpers.OFF)], kind)
+                helpers.set_on(self.game, kind, bool(on))
+        except OSError as e:
+            raise ModError('Could not switch it %s: %s' % ('on' if on else 'off', e))
+        self.last = None
+        return {'note': note}
+
+    def helper_remove(self, kind):
+        self.require_closed()
+        if kind.startswith('own:') and self.own_rec(kind):
+            rec = self.own_rec(kind)
+            path, _ = self.own_locate(rec)
+            if path:
+                keep = self.data / 'removed' / 'helpers' / (kind.replace(':', '_') + '_' + time.strftime('%Y%m%d_%H%M%S'))
+                keep.mkdir(parents=True, exist_ok=True)
+                shutil.move(str(path), str(keep / path.name))
+            if rec.get('plugin'):
+                try:
+                    (self.mods_dir / rec['plugin']['folder']).rmdir()
+                except OSError:
+                    pass
+            reg = self.load_json('native.json', {})
+            reg.pop(kind[4:].lower(), None)
+            self.save_json('native.json', reg)
+            self.last = None
+            return
+        try:
+            helpers.remove(self.game, kind, self.data / 'removed' / 'helpers' / (kind + '_' + time.strftime('%Y%m%d_%H%M%S')))
+        except OSError as e:
+            raise ModError('Could not delete it: %s' % e)
+        self.last = None
+
+    def extract_other(self, archive, out, ext):
+        """.rar and .7z: use 7-Zip or WinRAR if they are installed, else the tar program that comes with Windows."""
+        pf = [os.environ.get('ProgramFiles', r'C:\Program Files'), os.environ.get('ProgramFiles(x86)', r'C:\Program Files (x86)')]
+        flags = 0x08000000 if os.name == 'nt' else 0
+        tries = []
+        for exe in [os.path.join(d, r'7-Zip\7z.exe') for d in pf] + [shutil.which('7z') or '']:
+            if exe and os.path.isfile(exe):
+                tries.append([exe, 'x', '-y', '-p-', '-o' + str(out), str(archive)])
+        if ext == '.rar':
+            for exe in [os.path.join(d, r'WinRAR\UnRAR.exe') for d in pf] + [os.path.join(d, r'WinRAR\Rar.exe') for d in pf]:
+                if os.path.isfile(exe):
+                    tries.append([exe, 'x', '-y', '-p-', '-idq', str(archive), str(out) + os.sep])
+        tar = os.path.join(os.environ.get('SystemRoot', r'C:\Windows'), 'System32', 'tar.exe')
+        if os.path.isfile(tar):
+            tries.append([tar, '-xf', str(archive), '-C', str(out)])
+        if not tries:
+            raise ModError('To install .rar or .7z files I need 7-Zip or WinRAR. Install one of them, or use a .zip file.')
+        for cmd in tries:
+            try:
+                if subprocess.run(cmd, capture_output=True, timeout=300, creationflags=flags).returncode == 0:
+                    return
+            except (OSError, subprocess.SubprocessError):
+                pass
+        raise ModError('I could not open this file (damaged, password protected, or an unsupported type).')
+
+    def install_core(self, dll, filename, kind='ghaziao'):
+        """A known helper is a single .dll that goes next to NMS.exe, not in the MODS folder."""
+        self.require_closed()
+        name = helpers._names(kind)[0]
+        pretty = helpers.status(self.game, kind)['name']
+        target = self.game / 'Binaries' / name
+        if not target.parent.is_dir():
+            raise ModError("I could not find the game's Binaries folder.")
+        off = target.with_name(target.name + helpers.OFF)
+        stale = off if off.is_file() and any(m in helpers._read(off) for m in helpers._marks(kind)) else None
+        note = ''
+        if target.is_file() and not any(m in helpers._read(target) for m in helpers._marks(kind)):
+            rec = self.load_json('native.json', {}).get(name.lower())
+            if rec and not rec.get('plugin') and (not rec.get('sha') or helpers.sha(target) == rec['sha']):
+                target = target.with_name(name + helpers.OFF)          # the mod's own file keeps running; this one waits, switched off
+                note = '%s already uses the file name %s, so %s was installed switched OFF. Switch it on in Helper programs when you want it (the other one then turns off).' % (rec['name'], name, pretty)
+            else:
+                raise ModError('%s needs the file name %s in the Binaries folder, but another program or mod already uses it. '
+                               'Only one can use that name. I did not change anything.' % (pretty, name))
+        try:
+            if stale and stale != target:
+                stale.unlink()                 # the older copy that was switched off; the new one replaces it
+            shutil.copy2(str(dll), str(target))
+        except OSError as e:
+            raise ModError('Could not copy %s into the Binaries folder: %s' % (name, e))
+        info = self.file_info(filename)
+        self.set_meta(pretty.upper() + ' (BINARIES)', {'version': info['version'], 'nexus': info['nexus'], 'source': filename,
+                                                 'stamp': info.get('stamp', 0), 'base': squash(info['name']),
+                                                 'installed': time.strftime('%Y-%m-%d')})
+        return {'installed': ['%s (file %s in Binaries)' % (pretty, name)], 'mods': [], 'note': note}
 
     def file_info(self, filename):
         """Name, version and Nexus number of a download: from Nexus if we fetched it, else from the file name."""
@@ -791,8 +1088,24 @@ class Manager:
                 pass
         return out
 
+    def installed_meta(self):
+        """Saved details of the mods and helpers that are still installed (removed ones leave old entries behind)."""
+        if not self.game:
+            return []
+        present = {p.name.upper() for p in self.mods_dir.iterdir() if p.is_dir()} if self.mods_dir.is_dir() else set()
+        meta = []
+        for key, m in self.load_json('meta.json', {}).items():
+            if key.endswith(' (BINARIES)'):
+                kind = {'GHAZIAO CORE': 'ghaziao', 'NOZAVOLOCHEN': 'nozavolochen'}.get(key[:-len(' (BINARIES)')])
+                st = helpers.status(self.game, kind) if kind else None
+                if st and (st['installed'] or st.get('off')):
+                    meta.append(m)
+            elif key in present:
+                meta.append(m)
+        return meta
+
     def downloads(self):
-        meta = self.load_json('meta.json', {}).values()
+        meta = self.installed_meta()
         used = {m.get('source') for m in meta}
         have = {(m.get('nexus'), m.get('base')) for m in meta if m.get('nexus')}
         out = []
@@ -921,6 +1234,11 @@ class Manager:
             if mid in d:
                 d[nid] = d.pop(mid)
                 self.save_json(name, d)
+        reg = self.load_json('native.json', {})          # a helper file that came with this mod remembers its folder name
+        if any(mid in r.get('mods', []) for r in reg.values()):
+            for r in reg.values():
+                r['mods'] = [nid if x == mid else x for x in r.get('mods', [])]
+            self.save_json('native.json', reg)
         profiles = self.profiles()
         for p in profiles.values():
             for o in p['order']:
