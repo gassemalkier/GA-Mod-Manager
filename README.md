@@ -1,39 +1,37 @@
-<p align="center"><img src="logo.png" alt="GA Mod Manager" width="380"></p>
+# GA Mod Manager
 
-<p align="center">A mod manager for No Man's Sky on Windows.</p>
+A Windows mod manager for No Man’s Sky. See what’s enabled, change your load order, and find out which mod wins when two change the same file or setting.
 
-![My mods](screenshot-my-mods.png)
+[Download the Windows installer](../../releases/latest)
 
-> [!CAUTION]
-> # 🔴 NEW USERS: OPEN THE "GUIDE" TAB FIRST
-> In the manager, click **Guide** in the left bar. It checks your setup and shows every step.
+![The mod list and its clash lines](screenshot-my-mods.png)
 
-## Download
+## Getting started
 
-Go to [Releases](../../releases/latest), download `GA_Mod_Manager_v1.0.1_Setup.exe` and run it. No administrator rights needed. Windows may warn you, because the file is not code-signed.
+Run the installer from the latest release. You don’t need admin rights. Windows may show a warning because the installer is unsigned.
 
-## What it does
+Open **Guide** on your first run to check that the manager found the right game folder. You can drag in a ZIP, RAR, or 7z archive, or connect your Nexus Mods account to download mods and check for updates.
 
-- Put your mods in order and switch them on and off
-- Show which mods clash, with lines that join them
-- Download mods from Nexus Mods and install them
-- Tell you when a mod has a new version
-- Know which mods need a helper program (GhaziAO Core, Nozavolochen and others), say so on the mod's row, and let you switch helpers on and off or delete them
-- Install a mod that brings its own program file (for example Realistic Star Systems), and keep two helpers that share a file name installed while only one runs
-- Install .zip, .rar and .7z files: drag them onto the manager, even out of WinRAR
-- Save your setups and go back to older ones
+When you’re happy with your load order and which mods are on, close No Man’s Sky and click **Save to game**. Installing or removing files and using the helper controls takes effect as soon as the action finishes.
 
-Load order and mod on/off changes take effect when you press **Save to game**. Mod installs, file removals, and helper actions update game files as soon as they complete.
+## When two mods clash
 
-## Screenshots
+Select a mod in **My mods** to see what it overlaps with. The **Clashes** tab shows which mod wins and whether the overlap affects whole files or individual settings. If you’re happy with the current winner, you can mark the clash as reviewed.
 
-![Helper programs](screenshot-helpers.png)
+Check **Requirements** if a mod needs a helper like GhaziAO Core or Nozavolochen. Use **Setups** to keep different mod lists handy and **Backups** to go back to an earlier load order.
+
+<details>
+<summary>More screenshots</summary>
 
 ![Clashes](screenshot-clashes.png)
+
+![Helper programs](screenshot-helpers.png)
 
 ![Downloads](screenshot-downloads.png)
 
 ![Updates](screenshot-updates.png)
 
 ![Guide](screenshot-guide.png)
+
+</details>
 
