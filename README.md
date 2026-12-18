@@ -18,11 +18,16 @@ Go to [Releases](../../releases/latest), download `GA_Mod_Manager_v1.0_Setup.exe
 - Show which mods clash, with lines that join them
 - Download mods from Nexus Mods and install them
 - Tell you when a mod has a new version
+- Know which mods need a helper program (GhaziAO Core, Nozavolochen and others), say so on the mod's row, and let you switch helpers on and off or delete them
+- Install a mod that brings its own program file (for example Realistic Star Systems), and keep two helpers that share a file name installed while only one runs
+- Install .zip, .rar and .7z files: drag them onto the manager, even out of WinRAR
 - Save your setups and go back to older ones
 
 Nothing changes in the game until you press **Save to game**.
 
 ## Screenshots
+
+![Helper programs](screenshot-helpers.png)
 
 ![Clashes](screenshot-clashes.png)
 
