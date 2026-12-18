@@ -72,9 +72,3 @@ The manager tells you when a newer release is out. Nothing is downloaded unless 
 ## Run from the source files
 
 Install [Python 3](https://www.python.org/downloads/), put the files in one folder and double-click `Start_GA_Mod_Manager.bat`. Run this way, your data is kept in the `data` folder next to the files. The setup file is built with NSIS from `setup/launcher.nsi` and `setup/setup.nsi`.
-
-## How it was made
-
-This software was made by gassemalkier with the help of [Claude AI](https://claude.ai) by Anthropic, which wrote the code from his ideas and testing.
-
-It is a fan-made tool, not made or endorsed by Anthropic, Hello Games or Nexus Mods.
