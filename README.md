@@ -23,7 +23,7 @@ Go to [Releases](../../releases/latest), download `GA_Mod_Manager_v1.0_Setup.exe
 - Install .zip, .rar and .7z files: drag them onto the manager, even out of WinRAR
 - Save your setups and go back to older ones
 
-Nothing changes in the game until you press **Save to game**.
+Load order and mod on/off changes take effect when you press **Save to game**. Mod installs, file removals, and helper actions update game files as soon as they complete.
 
 ## Screenshots
 

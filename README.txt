@@ -16,6 +16,9 @@ What is in 1.0
 - Setups you can share, Backups, game update guard, problem report.
 - Tells you when a newer version is released on GitHub. Nothing is downloaded unless you press "Update now".
 
+Load order and mod on/off changes take effect when you press "Save to game".
+Mod installs, file removals, and helper actions update game files as soon as they complete.
+
 If "Mod Manager Download" does nothing or opens another program
   Account > Test in my browser. In LibreWolf: Settings > General > Applications > search "nxm" > "Always ask",
   then test again and pick GA Mod Manager.

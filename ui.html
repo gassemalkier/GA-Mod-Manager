@@ -42,8 +42,8 @@ h3.sec{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--
 .row.sel{background:var(--accent-soft)}.row.off .name{color:#98a0b0}
 .row.over{box-shadow:inset 0 3px 0 var(--accent)}.row.under{box-shadow:inset 0 -3px 0 var(--accent)}
 .grip{color:#aab1c2;cursor:grab;user-select:none}.pos{color:var(--soft);font-variant-numeric:tabular-nums;text-align:right;font-size:12px}
-.name,.say{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.name{font-weight:600}.name small{font-weight:400;color:var(--soft);margin-left:7px}
-.say{font-size:12.5px;color:var(--soft)}.say.red{color:var(--red)}.say.amber{color:var(--amber)}.say.green{color:var(--green)}.say.need{font-size:14px;font-weight:700}.switch.on.needs{background:#f08a1c}.switch.on.needs::after{box-shadow:0 0 0 2px #fff6}
+.name{font-weight:600}
+.say{font-size:12.5px;color:var(--soft)}.say.red{color:var(--red)}.say.amber{color:var(--amber)}.say.green{color:var(--green)}.say.need{font-weight:700}.switch.on.needs{background:#f08a1c}.switch.on.needs::after{box-shadow:0 0 0 2px #fff6}
 .moves{display:flex;gap:3px}.moves button{padding:0 7px;font-size:11.5px;line-height:19px}
 .switch{width:30px;height:17px;border-radius:20px;background:#c9cfdc;border:0;padding:0;position:relative}
 .switch::after{content:"";position:absolute;width:13px;height:13px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left .12s}.switch.on{background:#1f9460}.switch.on::after{left:15px}
@@ -59,7 +59,7 @@ aside h2{margin:0;font-size:15.5px;overflow-wrap:anywhere}aside h4{margin:12px 0
 .empty{text-align:center;color:var(--soft);padding:22px}
 #toast{position:fixed;top:56px;left:50%;transform:translateX(-50%);background:#1b2333;color:#fff;padding:9px 16px;border-radius:9px;max-width:620px;display:none;z-index:30;box-shadow:0 8px 24px #0003}#toast.bad{background:var(--red)}
 dialog{border:0;border-radius:12px;padding:17px 20px;width:min(560px,92vw);box-shadow:0 20px 60px #1b233340;color:var(--text)}dialog::backdrop{background:#1b233366}dialog h3{margin:0 0 7px}dialog .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:13px}dialog .long{max-height:56vh;overflow:auto}
-@media(max-width:1100px){aside{width:285px}.row{grid-template-columns:14px 24px 32px minmax(0,1fr) auto}.say{display:none}.steps{grid-template-columns:1fr}}
+@media(max-width:1100px){aside{width:285px}.steps{grid-template-columns:1fr}}
 .sep{display:grid;grid-template-columns:14px 20px minmax(0,1fr) auto;gap:8px;align-items:center;padding:4px 10px;min-height:29px;border-bottom:1px solid var(--line);background:#eef0f6;font-weight:700;cursor:pointer;border-left:4px solid var(--c,#8b93a7)}
 .sep .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sep small{font-weight:400;color:var(--soft);margin-left:7px}.sep .acts{display:flex;gap:4px}.sep .acts button{padding:0 7px;font-size:11.5px;line-height:19px;font-weight:400}
 .sep.over{box-shadow:inset 0 3px 0 var(--accent)}.sep.under{box-shadow:inset 0 -3px 0 var(--accent)}
@@ -117,7 +117,7 @@ input,select,textarea{border-radius:8px}
 .guide{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--ink);border-radius:10px;color:var(--soft)}.guide b{color:var(--text)}
 #view>.tools{position:sticky;top:-14px;z-index:6;background:var(--bg);padding:8px 0;margin:-4px 0 4px}
 .row{min-height:40px;padding-top:4px;padding-bottom:4px;transition:background .1s}.row:hover{background:#faf7f0}.row.sel,.row.picked{background:var(--accent-soft)}.row.sel{box-shadow:inset 3px 0 0 var(--accent)}
-.name{font-size:14px}.name small{font-size:11px;background:var(--side);border-radius:6px;padding:1px 7px;margin-left:9px}
+.name{font-size:14px}
 .moves{opacity:0}.row:hover .moves,.row.sel .moves,.row:focus-within .moves{opacity:1}
 .sep{background:var(--side)}
 .switch{width:34px;height:19px;background:#d3ccbd}.switch::after{width:15px;height:15px;box-shadow:0 1px 2px #0003}.switch.on::after{left:17px}
@@ -171,16 +171,15 @@ button.primary{background:var(--accent);border-color:var(--accent);color:#fff}bu
 #ctx .ic{display:inline-block;width:18px;text-align:center;color:var(--soft);flex:none}#ctx button.win{background:none;color:var(--accent);font-weight:600}#ctx button.win .ic{color:var(--accent)}#ctx button.bad .ic{color:var(--red)}
 #ctx{box-shadow:0 12px 36px #1e1d1b24}
 
-/* ---------- v17: tidy rows, every column in the same place ---------- */
-.row{grid-template-columns:16px 30px 40px minmax(170px,1.5fr) 118px minmax(0,1.6fr) 176px;gap:10px;min-height:42px}
-.row .name{display:flex;align-items:center;gap:8px;min-width:0}.row .name small{margin:0;white-space:nowrap}
+/* ---------- mod list ---------- */
+.row{grid-template-columns:16px 24px 36px minmax(0,1fr) auto;gap:8px;min-height:42px}
+.row .summary{min-width:0}.row .name{display:flex;align-items:center;gap:8px}
 .row .name .upd{margin:0;padding:1px 8px;font-size:11.5px;flex:none}
-.row .name .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row .name small{flex:none}
-.row .cat .chip{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-weight:500;background:#f1eee7;color:#6b665a}
-.row .moves{display:flex;justify-content:flex-end;align-items:center;gap:5px;width:176px}
-.say:empty::before{display:none}.say.offsay{color:#a39e92}.say.offsay::before{display:none}
-.row .say{padding-left:2px}
-@media(max-width:1100px){.row{grid-template-columns:16px 28px 38px minmax(0,1fr) auto}.row .cat{display:none}}
+.row .name .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .moves{justify-content:flex-end;align-items:center;gap:5px}
+.row .say{margin-top:2px;overflow-wrap:anywhere}
+.helper-timing{margin:0 0 6px;color:var(--soft);font-size:12.5px}
+@media(max-width:1100px){.row .moves .rs{display:none}}
 
 /* ---------- v17: buttons that used to sit on top now live in the left bar ---------- */
 .side-play{width:100%;margin:2px 0 6px;padding:9px 10px;border-radius:10px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px}
@@ -393,23 +392,27 @@ function savebar(){
  const l=pendingList(),fresh=D.mods.filter(m=>!m.listed).length,bar=$('#savebar');
  if(fresh)l.push(`${fresh} new mod${fresh>1?'s':''} will be added to the game's list`);
  bar.hidden=!l.length;if(!l.length)return;
- bar.innerHTML=`<div class="txt"><b>Not saved yet${l.length>1?' ('+l.length+')':''}</b><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="btns"><button class="primary" data-act="apply" ${!D.hasSettings||running?'disabled':''}>${running?'Close the game to save':'Save to game'}</button><button data-act="discard" ${changes()?'':'disabled'}>Cancel changes</button></div>`;
+ bar.innerHTML=`<div class="txt"><b>Pending mod list changes${l.length>1?' ('+l.length+')':''}</b><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="btns"><button class="primary" data-act="apply" ${!D.hasSettings||running?'disabled':''}>${running?'Close the game to save':'Save to game'}</button><button data-act="discard" ${changes()?'':'disabled'}>Cancel changes</button></div>`;
 }
 const guide=t=>`<div class="guide">${t}</div>`;
 function clashSentence(p){return `<b>${esc(label(p.a))}</b> and <b>${esc(label(p.b))}</b> both change ${esc(things(p))}.`}
+function clashImpact(p){
+ const files=p.bad.filter(f=>f.type==='replace').length;
+ const settings=p.bad.reduce((n,f)=>n+(f.type==='clash'?f.shared:0),0);
+ return [files?`${files} whole file${files===1?'':'s'} overridden.`:'',settings?`${settings} overlapping setting${settings===1?'':'s'} overridden.`:''].filter(Boolean).join(' ');
+}
 function chooser(p){const btn=id=>p.winner===id?`<button class="small chosen" disabled>✓ ${esc(label(id))} is used</button>`:`<button class="small" data-act="makewin" data-v="${esc(id)}" data-w="${esc(p.winner)}">Use ${esc(label(id))} instead</button>`;
  return btn(p.a)+btn(p.b)+(reviewed(p)?`<button class="link" data-act="unok" data-v="${esc(pkey(p))}">Ask me again</button>`:`<button class="link" data-act="ok" data-v="${esc(pkey(p))}">I'm happy with this</button>`)}
 function status(A,id){const i=A.info[id],m=mod(id);
- if(upd(id))return ['amber','New version on Nexus: '+upd(id).version];
  if(!on[id])return ['','Switched off'];
- if(allOff)return ['','Off (all mods are off)'];
+ if(allOff)return ['','All mods are off'];
  const lack=D.helpers.find(h=>!h.installed&&h.usedBy.includes(id));
- if(lack)return ['red need','NEEDS '+lack.name+(lack.off?' (switched off)':' (not installed)')];
- if(i.dead)return ['red','Does nothing now: replaced by mods above'];
+ if(lack)return ['red need','Needs '+lack.name+(lack.off?' (switched off)':' (missing)')];
+ if(i.dead)return ['red','Fully overridden by mods above'];
  const ps=clashesOf(A).filter(p=>p.a===id||p.b===id),lose=ps.filter(p=>p.winner!==id),warn=D.issues.find(x=>x.mod===id&&x.level!=='info');
- if(lose.length)return [lose.every(reviewed)?'':'red',`Partly replaced by ${list(lose.map(p=>label(p.winner)))}`];
- if(ps.length)return [ps.every(reviewed)?'':'amber',`Used instead of parts of ${list(ps.map(p=>label(p.loser)))}`];
  if(warn)return ['amber',warn.title];
+ if(lose.length)return [lose.every(reviewed)?'':'red',`Partly overridden by ${list(lose.map(p=>label(p.winner)))}`];
+ if(ps.length)return [ps.every(reviewed)?'':'amber',`Overrides ${ps.length} mod${ps.length===1?'':'s'}`];
  if(!m.listed)return ['green','New'];
  const note=D.issues.find(x=>x.mod===id);if(note)return ['',note.title];
  return ['',m.note];
@@ -435,12 +438,11 @@ function rows(A){const keys=visible(A);if(!keys.length)return '<div class="empty
  const pairs=sel?clashesOf(A).filter(p=>p.a===sel||p.b===sel):[];
  return keys.map(id=>{if(isSep(id))return sepRow(id,A);
  const m=mod(id),p=rank(id),[c,t]=status(A,id),pr=pairs.find(x=>x.a===id||x.b===id),rel=pr&&id!==sel?(pr.winner===sel?'beats':'beaten'):'';
- const say=rel?(rel==='beats'?'The selected mod is used instead of this':'This is used instead of the selected mod'):t;
+ const u=upd(id);
  return `<div class="row ${on[id]?'':'off'} ${sel===id?'sel':''} ${picked.size>1&&picked.has(id)?'picked':''} ${rel}" draggable="${!filtering()}" data-id="${esc(id)}">
  <span class="grip" title="Drag to move">${filtering()?'':'⠿'}</span><span class="pos">${p+1}</span><button class="switch ${on[id]?'on':''} ${c.includes('need')&&on[id]?'needs':''}" data-act="toggle" data-v="${esc(id)}" title="${c.includes('need')?esc(t)+'. ':''}Switch ${on[id]?'off':'on'}" aria-label="Switch ${esc(m.folder)} ${on[id]?'off':'on'}"></button>
- <div class="name" title="${esc(m.folder)}"><span class="nm">${esc(m.folder)}</span>${m.version&&!m.folder.toLowerCase().includes(String(m.version).toLowerCase())?`<small>v${esc(m.version)}</small>`:''}${upd(id)?`<button class="upd" data-act="getupd" data-v="${esc(id)}" title="New version on Nexus. Press to get it.">⬆ ${esc(upd(id).version)}</button>`:''}</div>
- <div class="cat"><span class="chip">${esc(m.category)}</span></div>
- <div class="say ${rel?(rel==='beats'?'green':'red'):c} ${on[id]&&!allOff?'':'offsay'}" title="${esc(say)}">${esc(say)}</div>
+ <div class="summary"><div class="name"><span class="nm" title="${esc(m.folder)}">${esc(m.folder)}</span>${u?`<button class="upd" data-act="getupd" data-v="${esc(id)}" title="New version on Nexus. Press to get it.">⬆ ${esc(u.version)}</button>`:''}</div>
+ ${t?`<div class="say ${c} ${on[id]&&!allOff?'':'offsay'}">${esc(t)}</div>`:''}</div>
  <div class="moves">${rowSocial(m)}${!filtering()&&F.beatenBy[id]?.size?`<button class="win" data-act="above" data-v="${esc(id)}" title="Put it above the mods that overwrite it (${esc(list([...F.beatenBy[id]].map(label)))}), so it wins">⇡ Win</button>`:''}<button data-act="up" data-v="${esc(id)}" title="Move up">▲</button><button data-act="down" data-v="${esc(id)}" title="Move down">▼</button></div></div>`}).join('')}
 const size=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
 const allCats=()=>[...new Set([...D.mods.map(m=>m.category),'Audio','Graphics','Gameplay','Interface','Ships & flight','Sky & space','Other'])].sort();
@@ -453,19 +455,18 @@ function viewMods(A){
  <button data-act="grpnew" title="A heading to keep your list tidy">+ Group</button><button data-act="suggest" title="A simple rule of thumb for the clashes">Auto-arrange</button><button data-act="updates" title="Ask Nexus for newer versions">Check updates</button><button data-act="moremenu" title="More">⋯</button></div>
  <div id="bulk">${bulkBar()}</div></div>
 <div class="box" id="list">${rows(A)}</div>
-<h3 class="sec">Helper programs</h3><div class="box" id="helpbox">${helperList()}</div>`}
+<h3 class="sec">Helper programs</h3><div id="helpbox">${helperList()}</div>`}
 function bulkBar(){if(picked.size<2)return '';
  return `<div class="bulk"><b>${picked.size} picked</b><button class="small" data-act="bon">On</button><button class="small" data-act="boff">Off</button><button class="small" data-act="btop">To top</button><button class="small" data-act="bbot">To bottom</button><button class="small" data-act="bmove">Move…</button><button class="small" data-act="bcopy">Copy…</button>
  <select id="bgroup"><option value="">Group…</option><option value="__new">New group from these…</option>${seps.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</select><button class="small danger" data-act="bdel">Delete</button><button class="link" data-act="bclear">Clear</button></div>`}
 function clashCard(p){
- const replaced=p.bad.some(f=>f.type==='replace'),n=p.bad.reduce((n,f)=>n+(f.type==='clash'?f.shared:0),0),key=pkey(p);
- const how=[replaced?'For a whole file, only one mod\'s version can be used.':'',n?`${n} setting${n>1?'s are':' is'} different. Everything else in both mods still works.`:''].join(' ');
+ const key=pkey(p);
  const tech=p.bad.slice(0,40).map(f=>`<div style="margin-top:6px"><span class="path">${esc(f.path)}</span>${f.keys.length?`<table><tr><th style="width:46%">Setting</th><th>${esc(label(p.a))}</th><th>${esc(label(p.b))}</th></tr>${f.keys.map(([k,a,b])=>`<tr><td class="path">${esc(k)}</td><td class="${p.winner===p.a?'win':''}">${esc(a)}</td><td class="${p.winner===p.b?'win':''}">${esc(b)}</td></tr>`).join('')}</table>`:''}</div>`).join('');
- return `<div class="box clash"><h4>${clashSentence(p)}</h4><p>${how}</p><div class="choose">${chooser(p)}<button class="link" data-act="toggle" data-v="${esc(p.loser)}">Switch off ${esc(label(p.loser))}</button></div>
+ return `<div class="box clash"><h4>${clashSentence(p)}</h4><p>${clashImpact(p)}</p><div class="choose">${chooser(p)}<button class="link" data-act="toggle" data-v="${esc(p.loser)}">Switch off ${esc(label(p.loser))}</button></div>
  <details data-key="${esc(key)}" ${open.has(key)?'open':''}><summary>Technical details</summary>${tech}</details></div>`}
 function viewConflicts(A){
  const c=clashesOf(A),now=c.filter(p=>!reviewed(p)),done=c.filter(reviewed),fine=A.pairs.filter(p=>p.active&&!p.bad.length);
- return `<div class="narrow">${guide('A <b>clash</b> means two mods change the same thing, so only one of them can be used for it. This is normal. Pick the one you want, or say you are happy.')}
+ return `<div class="narrow">${guide('A <b>clash</b> means two mods change the same file or setting. Choosing a different winner moves it up in the load order and can affect other clashes. Press <b>Save to game</b> to apply the new order.')}
  ${now.length?now.map(clashCard).join(''):'<div class="box empty">✓ No clashes waiting for you.</div>'}
  ${done.length?`<h3 class="sec">You said these are fine (${done.length})</h3>${done.map(clashCard).join('')}`:''}
  ${fine.length?`<h3 class="sec">Share a file but work together (${fine.length})</h3><div class="box"><details data-key="fine" ${open.has('fine')?'open':''} style="margin:0;padding:8px 13px"><summary>Show them. You do not need to do anything.</summary>${fine.map(p=>`<div style="padding:3px 0">${esc(label(p.a))} + ${esc(label(p.b))}</div>`).join('')}</details></div>`:''}</div>`}
@@ -601,7 +602,7 @@ function detail(A){
   <div class="card"><h4>Order</h4><div class="tools" style="margin:0"><button class="small" data-act="top" data-v="${esc(sel)}">To top</button><button class="small" data-act="bottom" data-v="${esc(sel)}">To bottom</button><label>Place <input id="posn" type="number" min="1" max="${order.length}" value="${rank(sel)+1}" style="width:66px;padding:2px 6px"></label></div>${(()=>{const F=fights(analyse()),w=[...(F.beatenBy[sel]||[])],l=[...(F.beats[sel]||[])];return (w.length?`<p style="margin:8px 0 3px"><b>Overwritten by:</b> ${esc(list(w.map(label)))}</p><div class="tools" style="margin:0"><button class="small win" data-act="above" data-v="${esc(sel)}">⇡ Put above them</button><button class="small" data-act="pickwin" data-v="${esc(sel)}">Pick them</button></div>`:'')+(l.length?`<p style="margin:8px 0 3px"><b>Overwrites:</b> ${esc(list(l.map(label)))}</p><div class="tools" style="margin:0"><button class="small" data-act="below" data-v="${esc(sel)}">⇣ Put under them</button><button class="small" data-act="pickbeaten" data-v="${esc(sel)}">Pick them</button></div>`:'')})()}</div>
   <div class="card"><h4>Actions</h4><div class="tools" style="margin:0"><button class="small" data-act="openmod" data-v="${esc(sel)}">Open folder</button><button class="small" data-act="rename" data-v="${esc(sel)}">Rename</button><button class="small" data-act="copymod" data-v="${esc(sel)}">Make a copy</button>${m.nexus?`<button class="small" data-act="nxopen" data-v="${esc(m.nexus)}">Files on Nexus</button><button class="small" data-act="nexus" data-v="${esc(m.nexus)}">Web page</button>`:`<button class="small" data-act="nxfind" data-v="${esc(sel)}">Find on Nexus</button>`}<button class="small danger" data-act="remove" data-v="${esc(sel)}">Remove</button></div></div>
   <div class="card"><h4>Edit details</h4><div class="fields"><label for="icat">Type</label><select id="icat"><option value="">Automatic (${esc(m.autoCategory)})</option>${allCats().map(c=>`<option ${c===m.ownCategory?'selected':''}>${esc(c)}</option>`).join('')}</select><label for="iver">Version</label><input id="iver" value="${esc(m.version)}" maxlength="30"><label for="inex">Nexus no.</label><input id="inex" value="${esc(m.nexus)}" placeholder="number or page address"></div></div>`,
- clash:`${bad.length?bad.map(p=>`<div class="card"><p>${clashSentence(p)}</p><div class="choose">${chooser(p)}</div></div>`).join(''):'<div class="card">✓ No clashes for this mod.</div>'}${good.length?`<div class="card"><h4>Shares files and works together with</h4><p>${good.map(p=>esc(label(p.a===sel?p.b:p.a))).join('<br>')}</p></div>`:''}`,
+ clash:`${bad.length?bad.map(p=>`<div class="card"><p>${clashSentence(p)}</p><p>${clashImpact(p)}</p><div class="choose">${chooser(p)}</div></div>`).join(''):'<div class="card">✓ No clashes for this mod.</div>'}${good.length?`<div class="card"><h4>Shares files and works together with</h4><p>${good.map(p=>esc(label(p.a===sel?p.b:p.a))).join('<br>')}</p></div>`:''}`,
  files:`<p style="margin-top:0;color:var(--soft)">“Hide” turns off one file without deleting it.</p><div class="files path">${m.files.slice(0,400).map(f=>{const h=f.toLowerCase().endsWith('.hidden');return `<div class="fl ${h?'hid':''}"><span>${esc(h?f.slice(0,-7):f)}</span><button class="small" data-act="${h?'unhide':'hidefile'}" data-v="${esc(f)}">${h?'Show':'Hide'}</button></div>`}).join('')}${m.fileCount>400?'…':''}</div>`,
  notes:`<div class="card"><h4>My note</h4><textarea id="note" style="min-height:180px" placeholder="Write anything to remember…">${esc(m.note)}</textarea></div>`};
  a.innerHTML=`<div class="ph"><h2>${esc(m.folder)}</h2><div class="line"><button class="switch ${on[sel]?'on':''}" data-act="toggle" data-v="${esc(sel)}" aria-label="Switch on or off"></button><span class="pill ${c}">${esc(t||(on[sel]?'Switched on':'Switched off'))}</span><button class="small" data-act="wider" title="Make this window bigger or smaller">⇔</button></div>${social(m.nexus,nm?.mod.likes)}
@@ -644,11 +645,11 @@ function viewGuide(){
  const tip=t=>`<div class="gtip">${t}</div>`;
  const keys=[['Ctrl + S','Save to game'],['Ctrl + Z','Undo the last move'],['Ctrl + A','Pick every mod'],['Ctrl or Shift + click','Pick several mods'],['Space','Switch the selected mod on or off'],['↑ ↓','Move the selection'],['Ctrl + ↑ ↓','Move the selected mod in the order'],['Delete','Delete the picked mods (it asks first)'],['/','Jump to search'],['Right-click','Menu on mods, groups, empty space']];
  return `<div class="narrow gdoc">
- <div class="ghero"><div><h2>Welcome to GA Mod Manager</h2><p>It puts your No Man's Sky mods in order, shows which ones clash, and downloads and updates them from Nexus. <b>Nothing changes in your game until you press “Save to game”.</b></p></div><div class="gring" style="--p:${pc}"><b>${done}/${req.length}</b><small>done</small></div></div>
+ <div class="ghero"><div><h2>Welcome to GA Mod Manager</h2><p>It puts your No Man's Sky mods in order, shows which ones clash, and downloads and updates them from Nexus.</p></div><div class="gring" style="--p:${pc}"><b>${done}/${req.length}</b><small>done</small></div></div>
  <h3 class="sec" style="margin-top:0">Your setup checklist</h3>
  <div class="box">${L.map(c=>`<div class="item"><span class="gdot ${c.ok?'ok':c.optional?'opt':''}">${c.ok?'✓':c.optional?'–':'!'}</span><div class="txt"><b>${c.t}</b>${c.optional&&!c.ok?' <span class="chip">optional</span>':''}<p>${c.d}</p></div><div class="acts">${c.btn?`<button class="small ${c.optional?'':'primary'}" data-act="${c.btn[1]}"${c.btn[2]?` data-v="${esc(c.btn[2])}"`:''}>${c.btn[0]}</button>`:''}</div></div>`).join('')}</div>
  <h3 class="sec">Step by step</h3>
- ${step('s1',1,'Know the three ideas',`<p><b>Order matters.</b> Mods are listed from strongest (top) to weakest (bottom). When two mods change the same thing, the one higher up is used.</p><p><b>A clash is normal.</b> It only means two mods change the same thing. Click a mod: <b style="color:var(--green)">green</b> rows lose to it, <b style="color:var(--red)">red</b> rows beat it. The <b>⇡ Win</b> button puts a mod above the mods that overwrite it.</p><p><b>Nothing is final until you save.</b> Every change waits in the “Not saved yet” box in the left bar. Press <b>Save to game</b> to keep it, or <b>Cancel changes</b> to go back.</p>`,true)}
+ ${step('s1',1,'Understand order and saving',`<p><b>Order matters.</b> When two mods change the same thing, the one higher up wins. Select a mod to see its clash lines. <b style="color:var(--green)">Green</b> rows lose to it, and <b style="color:var(--red)">red</b> rows beat it. The <b>⇡ Win</b> button moves a mod above the ones that override it.</p><p><b>Load order and on/off changes wait for Save to game.</b> Review them under “Pending mod list changes” in the left bar. Mod installs, file removals, and helper actions update game files as soon as they complete.</p>`,true)}
  ${step('s2',2,'Check your game folder',`<p>The manager looks for No Man's Sky in Steam, GOG and Xbox folders by itself. If the path in <b>Settings</b> is wrong, open “Something wrong, or another copy of the game” at the bottom of that page.</p><p>The game must have been started <b>once</b> so it can make its mod list. If you see “Start the game once first”, press <b>▶ Play</b>, wait for the main menu, close the game, then press <b>⟳ Refresh</b>. If the game says the list has no entries, install a mod first (steps 5 and 6) and start the game once more with it.</p><p>${go('tab','game')}Open Settings</button></p>`)}
  ${step('s3',3,'Connect your Nexus account',`<ol><li>Open the <b>account</b> card at the bottom of the left bar.</li><li>Press <b>Open my Nexus API page</b> and sign in on Nexus.</li><li>At the bottom of that page find <b>Personal API Key</b>. Create it if it is empty, then copy it.</li><li>Paste it in the manager and press <b>Connect</b>.</li></ol>${tip('The key is stored on this PC, locked to your Windows user, and is only ever sent to Nexus. Never share it with anyone.')}<p>${go('tab','account')}Open Account</button></p>`)}
  ${step('s4',4,'Turn on the “Mod Manager Download” button',`<p>In <b>Account</b>, press <b>Turn on</b> next to “Mod Manager Download”. This tells Windows to open this manager when you press that button on a Nexus page. It only changes one setting for your Windows user, and you can turn it off again.</p><p>Then press <b>Test in my browser</b>. If it says “It works”, you are done.</p><p><b>Browser asks “Open GA Mod Manager?”</b> (a plain-folder copy says “Open Python?”) Every browser asks this the first time, because the link opens another program. Turn on <b>Stop your browser asking</b> in Account (covers Edge, Chrome, Brave, Vivaldi and Chromium), or tick “Always allow” in the question once. In Firefox, LibreWolf, Opera and others, ticking “Always” in the question is the way.</p>${tip('If the test finds nothing: in LibreWolf or Firefox go to Settings → General → Applications, search “nxm”, set it to “Always ask”, test again and pick GA Mod Manager (a plain-folder copy shows Python).')}<p>${go('tab','account')}Open Account</button></p>`)}
@@ -701,7 +702,9 @@ function sharedBox(){
   return `<div class="item share"><span class="dot amber"></span><div class="txt"><b>Same file name: only one can run</b><p>${hs.map(h=>esc(h.name)).join(' and ')} both need <b>${esc(f)}</b> in the Binaries folder. You can keep both installed. Choose which one runs, and the other is switched off.</p>
   <div class="choose">${hs.map(h=>`<button class="small ${h.installed?'chosen':''}" data-act="helppick" data-v="${esc(h.id)}">${h.installed?'● ':'○ '}${esc(h.name)}</button>`).join('')}<button class="small ${hs.every(h=>!h.installed)?'chosen':''}" data-act="helppick" data-v="none:${esc(f)}">${hs.every(h=>!h.installed)?'● ':'○ '}None</button></div>
   ${tog?`<p style="margin-top:8px">Advanced: <button class="link" data-act="helptogether" data-v="${esc(tog.id)}" data-w="1">try running both together (not proven)</button></p>`:''}</div></div>`}).join('')}
-const helperList=()=>D.helpers.length?sharedBox()+D.helpers.map(helperCard).join(''):'<div class="empty">None of your mods needs a helper program that I know about.</div>';
+const helperList=()=>D.helpers.length
+ ?`<p class="helper-timing">Helper controls change game files as soon as the action completes.</p><div class="box">${sharedBox()}${D.helpers.map(helperCard).join('')}</div>`
+ :'<div class="box empty">None of your mods needs a helper program that I know about.</div>';
 function helperCard(h){
  const failed=Object.entries(h.results||{}).filter(([k,v])=>!v[0]);
  const run=!h.installed||h.id!=='nozavolochen'?'':!h.time?'<p>Start the game once to see if it works.</p>':failed.length?`<p style="color:var(--red)">Last game start (${esc(h.time)}): ${failed.map(([k,v])=>`<b>${esc(k)}</b> was not applied: ${esc(v[1]||'no reason given')}`).join('; ')}. The mod using it may need an update.</p>`:`<p>Last game start (${esc(h.time)}): everything it was asked to do worked.</p>`;
@@ -713,7 +716,7 @@ function viewLinks(){
  if(!unl)return '<div class="narrow"><div class="box empty">Looking…</div></div>';
  const open_=unl.filter(m=>!m.own&&mod(m.id)),own=unl.filter(m=>m.own&&mod(m.id));
  return `<div class="narrow">${guide('Some mods need <b>another program or mod</b> to work. And updates can only be checked for mods <b>linked</b> to their Nexus page.')}
- <h3 class="sec">Helper programs</h3><div class="box">${helperList()}</div>
+ <h3 class="sec">Helper programs</h3>${helperList()}
  <div class="tools"><button class="small" data-act="recheck">Check again</button></div>
  <h3 class="sec">What your mods' Nexus pages ask for</h3><div class="box">${!reqs||(!reqs.time&&!reqs.list.length)?'<div class="empty">Not checked yet. This needs a connected Nexus account.</div>':reqs.list.length?reqs.list.map(reqRow).join(''):'<div class="empty">Their pages list nothing extra.</div>'}</div>
  <div class="tools"><button class="small primary" data-act="reqcheck">Ask Nexus now</button>${reqs?.time?`<span style="color:var(--soft)">Last asked ${day(reqs.time)}</span>`:''}</div>
