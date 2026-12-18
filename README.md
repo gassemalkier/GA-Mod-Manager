@@ -4,7 +4,7 @@ A Windows mod manager for No Man’s Sky. See what’s enabled, find out why a m
 
 [Download the Windows installer](../../releases/latest)
 
-![The mod list and its clash lines](screenshot-my-mods.png)
+![My mods with the Integrated Planets artwork and author details from Nexus Mods](screenshot-my-mods.png)
 
 ## See which mod wins
 
@@ -32,7 +32,7 @@ Link a mod to its Nexus page and the manager can tell you when a newer version i
 
 When No Man’s Sky updates, the manager shows a notice. You can switch off your mods to see if the game runs on its own, then restore the ones that were on.
 
-![The Updates page lists installed mods with newer versions on Nexus](screenshot-updates.png)
+![Mod updates showing the Better Deposit Colors thumbnail and available version](screenshot-updates.png)
 
 ## Save, share, and restore a load order
 
