@@ -1,7 +1,7 @@
 ; GA Mod Manager setup. Per-user install: no administrator needed.
 Unicode true
 !include "MUI2.nsh"
-!define VER "1.0"
+!define VER "1.0.1"
 !define NAME "GA Mod Manager"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\GAModManager"
 Name "${NAME} v${VER}"
@@ -13,7 +13,7 @@ SetCompressor /SOLID lzma
 !define MUI_ICON "app\GA_logo.ico"
 !define MUI_UNICON "app\GA_logo.ico"
 !define MUI_ABORTWARNING
-VIProductVersion "1.0.0.0"
+VIProductVersion "${VER}.0"
 VIAddVersionKey "ProductName" "${NAME}"
 VIAddVersionKey "FileDescription" "${NAME} v${VER} Setup"
 VIAddVersionKey "FileVersion" "${VER}"

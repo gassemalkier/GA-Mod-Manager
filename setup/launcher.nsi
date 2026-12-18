@@ -1,13 +1,13 @@
 ; "GA Mod Manager.exe": starts the manager with the Python packed beside it.
 Unicode true
 !include "FileFunc.nsh"
-!define VER "1.0"
+!define VER "1.0.1"
 Name "GA Mod Manager"
 OutFile "GA Mod Manager.exe"
 Icon "app\GA_logo.ico"
 RequestExecutionLevel user
 SilentInstall silent
-VIProductVersion "1.0.0.0"
+VIProductVersion "${VER}.0"
 VIAddVersionKey "ProductName" "GA Mod Manager"
 VIAddVersionKey "FileDescription" "GA Mod Manager"
 VIAddVersionKey "FileVersion" "${VER}"

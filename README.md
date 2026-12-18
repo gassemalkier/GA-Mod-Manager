@@ -10,7 +10,7 @@
 
 ## Download
 
-Go to [Releases](../../releases/latest), download `GA_Mod_Manager_v1.0_Setup.exe` and run it. No administrator rights needed. Windows may warn you, because the file is not code-signed.
+Go to [Releases](../../releases/latest), download `GA_Mod_Manager_v1.0.1_Setup.exe` and run it. No administrator rights needed. Windows may warn you, because the file is not code-signed.
 
 ## What it does
 

@@ -1,4 +1,4 @@
-# Builds GA_Mod_Manager_v1.0_Setup.exe. Needs NSIS (makensis.exe) and a trimmed Python folder.
+# Builds GA_Mod_Manager_v1.0.1_Setup.exe. Needs NSIS (makensis.exe) and a trimmed Python folder.
 # Usage:  powershell -File build_setup.ps1 -Nsis "C:\path\makensis.exe" -Python "C:\path\python_folder"
 param([Parameter(Mandatory)][string]$Nsis, [Parameter(Mandatory)][string]$Python)
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -15,4 +15,4 @@ Push-Location $b
 & $Nsis launcher.nsi
 & $Nsis setup.nsi
 Pop-Location
-Write-Host "Built: $b\GA_Mod_Manager_v1.0_Setup.exe"
+Write-Host "Built: $b\GA_Mod_Manager_v1.0.1_Setup.exe"

@@ -10,4 +10,4 @@ if not defined PY (
   pause
   exit /b 1
 )
-start "GA Mod Manager v1.0" /min cmd /c ""%PY%" "%~dp0app.py" || pause"
+start "GA Mod Manager v1.0.1" /min cmd /c ""%PY%" "%~dp0app.py" || pause"
