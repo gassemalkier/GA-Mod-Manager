@@ -23,7 +23,7 @@ import nexus
 import paths
 import update
 
-VERSION = '1.0.1'
+VERSION = '1.0.2'
 HERE = paths.HERE
 DATA = paths.DATA
 if '--quit' in sys.argv:                     # used by setup before it replaces files
@@ -32,6 +32,18 @@ if '--quit' in sys.argv:                     # used by setup before it replaces 
 paths.prepare()
 if sys.stderr is None:                      # started without a console window: keep messages in a file
     sys.stdout = sys.stderr = open(DATA / 'app.log', 'w', encoding='utf-8', buffering=1)
+def log_error(action, error):
+    """Every error the manager shows is also written to data/errors.log (kept short), so a problem can be traced later."""
+    try:
+        path = DATA / 'errors.log'
+        if path.is_file() and path.stat().st_size > 200_000:
+            path.write_text(path.read_text('utf-8', 'replace')[-100_000:], 'utf-8')
+        with open(path, 'a', encoding='utf-8') as f:
+            f.write('%s  %s  %s\n' % (time.strftime('%Y-%m-%d %H:%M:%S'), action, error))
+    except OSError:
+        pass
+
+
 TOKEN = secrets.token_urlsafe(24)
 MAX_UPLOAD = 2 * 1024 ** 3
 LOCK = threading.Lock()
@@ -399,7 +411,10 @@ def api(action, body):
     elif action == 'downloads-folder':
         m.set_downloads(body['path'])
     elif action == 'download-install':
-        result = m.install(body['file'], m.download_path(body['file']), body.get('replace', False), body.get('pick'), bool(body.get('native')))
+        path = m.download_path(body['file'])
+        if engine.archive_state(path) == 'writing':
+            raise engine.ModError('This file is still being downloaded. Wait until your browser says it is finished, then press Install again.')
+        result = m.install(body['file'], path, body.get('replace', False), body.get('pick'), bool(body.get('native')))
         if 'installed' in result:
             nx.forget_file(body['file'], installed=True)
         return result
@@ -523,11 +538,13 @@ class Handler(BaseHTTPRequestHandler):
                         result = api(action, body)
             self.send(200, result)
         except engine.ModError as e:
+            log_error(action, e)
             self.send(400, {'error': str(e)})
         except PermissionError as e:
             self.send(400, {'error': 'Windows blocked access to %s. Close the game and any Explorer window using it, then try again.' % e.filename})
         except Exception as e:  # report instead of dying silently
             traceback.print_exc()
+            log_error(action, repr(e))
             self.send(500, {'error': 'Unexpected error: %s' % e})
 
 

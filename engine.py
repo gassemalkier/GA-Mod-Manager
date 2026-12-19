@@ -115,6 +115,44 @@ def zip_names(path):
         return None
 
 
+SIGNATURES = ((b'PK\x03\x04', 'zip'), (b'PK\x05\x06', 'zip'), (b'Rar!\x1a\x07', 'rar'), (b'7z\xbc\xaf\x27\x1c', '7z'))
+
+
+def archive_kind(path):
+    """What a file really is, read from its first bytes: 'zip', 'rar' or '7z' (None if unknown).
+    A .rar that someone renamed to .zip is still a rar, so the name is not trusted."""
+    try:
+        with open(path, 'rb') as f:
+            head = f.read(8)
+    except OSError:
+        return None
+    return next((kind for sig, kind in SIGNATURES if head.startswith(sig)), None)
+
+
+def archive_state(path, st=None, cache=None):
+    """'ready', 'writing' (a browser may still be saving it) or 'broken' (it stayed unreadable for 10 minutes)."""
+    try:
+        st = st or os.stat(path)
+    except OSError:
+        return 'broken'
+    key = (str(path), st.st_size, st.st_mtime_ns)
+    if cache is not None and key in cache:
+        return cache[key]
+    age = time.time() - st.st_mtime
+    kind = archive_kind(path)
+    if age < 3 or not st.st_size:
+        return 'writing'
+    if kind is None:
+        state = 'writing' if age < 120 else 'broken'
+    elif kind == 'zip' and zip_names(path) is None:     # a zip keeps its list of files at the end: not there yet means not finished
+        state = 'writing' if age < 600 else 'broken'
+    else:
+        state = 'ready'
+    if cache is not None and state != 'writing':
+        cache[key] = state
+    return state
+
+
 def seven_zip():
     return next((p for p in (r'C:\Program Files\7-Zip\7z.exe', r'C:\Program Files (x86)\7-Zip\7z.exe',
                              shutil.which('7z') or '') if p and os.path.isfile(p)), None)
@@ -730,7 +768,8 @@ class Manager:
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / 'x'
             out.mkdir()
-            if ext == '.zip':
+            kind = archive_kind(archive) or ext.lstrip('.')      # trust the file's contents, not its name
+            if kind == 'zip':
                 try:
                     with zipfile.ZipFile(archive) as z:
                         for n in z.namelist():
@@ -739,9 +778,10 @@ class Manager:
                                 raise ModError('Unsafe file path inside the archive. Not installed.')
                         z.extractall(out)
                 except (zipfile.BadZipFile, RuntimeError, NotImplementedError) as e:
-                    raise ModError('Could not open the zip: %s' % e)
+                    raise ModError('I could not open this zip (%s). It is damaged, or your browser has not finished saving it. '
+                                   'Wait until the download is done and press Install again. If it still fails, download it again.' % e)
             else:
-                self.extract_other(archive, out, ext)
+                self.extract_other(archive, out, '.rar' if kind == 'rar' else '.7z')
             everything = list(out.rglob('*'))
             if any(p.is_symlink() for p in everything):
                 raise ModError('The archive contains links. Not installed.')
@@ -1009,7 +1049,8 @@ class Manager:
                     return
             except (OSError, subprocess.SubprocessError):
                 pass
-        raise ModError('I could not open this file (damaged, password protected, or an unsupported type).')
+        raise ModError('I could not open this file. It may be damaged, password protected, or still being downloaded. '
+                       'Wait until the download is done and try again, or download it again.')
 
     def install_core(self, dll, filename, kind='ghaziao'):
         """A known helper is a single .dll that goes next to NMS.exe, not in the MODS folder."""
@@ -1131,7 +1172,10 @@ class Manager:
         for rel, p, st in self.archives():
             info = self.file_info(p.name)
             done = p.name in used or (info['nexus'], squash(info['name'])) in have
-            out.append(dict(info, file=rel, size=st.st_size, time=st.st_mtime, installed=done))
+            if not hasattr(self, 'states'):
+                self.states = {}
+            out.append(dict(info, file=rel, size=st.st_size, time=st.st_mtime, installed=done,
+                            state=archive_state(p, st, self.states)))
         out.sort(key=lambda x: -x['time'])
         return {'folder': str(self.downloads_dir()), 'files': out[:300]}
 
@@ -1168,7 +1212,7 @@ class Manager:
         if not hasattr(self, 'listed'):
             self.listed = {}
         if key not in self.listed:
-            names = zip_names(path) if path.suffix.lower() == '.zip' else seven_names(path)
+            names = zip_names(path) if (archive_kind(path) or path.suffix.lower().lstrip('.')) == 'zip' else seven_names(path)
             self.listed[key] = {f.upper() for f in mod_folders(names or [])}
         return self.listed[key]
 
