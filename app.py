@@ -23,7 +23,7 @@ import nexus
 import paths
 import update
 
-VERSION = '1.0.2'
+VERSION = '1.0.3'
 HERE = paths.HERE
 DATA = paths.DATA
 if '--quit' in sys.argv:                     # used by setup before it replaces files

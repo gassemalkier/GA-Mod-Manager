@@ -2,6 +2,10 @@
 
 Every update gets its own version number and its own pull request. Newest first.
 
+## v1.0.3
+- **"Mod manager download" no longer opens a second manager and a black cmd window.** The link helper (`nxm.py`) now looks for an open manager in every place one can be (its own data folder, the installed copy's, the last plain-folder copy's) and gives the link to it. Before, a copy that found none in its own folder started a new manager through the .bat file.
+- A manager started by the link now starts hidden (no console window).
+
 ## v1.0.2
 - **Downloads tab waits for unfinished files.** A file your browser is still saving shows "Still downloading…" and its Install button is off. It turns on by itself when the file is complete. A cut-off file shows "Damaged".
 - **A file is opened by what it really is, not by its name.** A `.rar` or `.7z` that was renamed to `.zip` now installs.
