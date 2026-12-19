@@ -673,9 +673,12 @@ class Nexus:
                 self.sizes[rel] = st.st_size       # wait until it stops growing
                 continue
             info = self.m.file_info(p.name)
-            if info['nexus'] and p.suffix.lower() == '.zip' and engine.zip_names(p) is None:
+            state = engine.archive_state(p, st)
+            if state == 'writing':
                 continue                           # still being written
             known.add(key); seen.append(key); changed = True
+            if state == 'broken':
+                continue                           # unreadable for 10 minutes: not offered as a new download
             installed = p.name in used or (info['nexus'], engine.squash(info['name'])) in have
             if installed or not info['nexus'] or added >= 10 or not self.for_this_game(p):
                 continue
