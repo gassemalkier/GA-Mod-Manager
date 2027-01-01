@@ -2,6 +2,11 @@
 
 Every update gets its own version number and its own pull request. Newest first.
 
+## v1.0.4
+- Enable automatic mod updates in Settings. Premium downloads run in the background. Free users authorize each download with Mod Manager Download on Nexus.
+- Checks run on activation, every six hours while open, and on demand. Updates wait for the game to close.
+- Single, matching main files with newer numeric versions are backed up before replacement. Ambiguous variants and native plugins stay manual. Restoring a backup pauses automatic updates for that mod.
+
 ## v1.0.3
 - **"Mod manager download" no longer opens a second manager and a black cmd window.** The link helper (`nxm.py`) now looks for an open manager in every place one can be (its own data folder, the installed copy's, the last plain-folder copy's) and gives the link to it. Before, a copy that found none in its own folder started a new manager through the .bat file.
 - A manager started by the link now starts hidden (no console window).

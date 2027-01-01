@@ -1,10 +1,12 @@
-GA Mod Manager v1.0.3
+GA Mod Manager v1.0.4
 ===================
 A mod manager for No Man's Sky on Windows.
 
 Start: use the "GA Mod Manager" shortcut made by setup.
 Without setup: double-click Start_GA_Mod_Manager.bat (needs Python 3 from python.org).
 7-Zip or WinRAR is needed for .7z and .rar mods.
+
+Settings > Automatically update installed mods enables protected upgrades. Restore earlier versions from Backups.
 
 What is new in 1.0.3
 - The "Mod Manager Download" button on Nexus no longer opens a second manager or a black cmd window. The link goes to the manager that is already open.
