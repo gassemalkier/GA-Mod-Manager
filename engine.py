@@ -285,9 +285,9 @@ class Manager:
         try:
             r = subprocess.run(['tasklist', '/FI', 'IMAGENAME eq NMS.exe', '/NH'], capture_output=True, text=True,
                                errors='replace', timeout=10, creationflags=0x08000000)
-            return 'nms.exe' in r.stdout.lower()
+            return r.returncode != 0 or 'nms.exe' in r.stdout.lower()
         except (OSError, subprocess.SubprocessError):
-            return False
+            return True
 
     def require_closed(self):
         if self.game_running():
@@ -518,7 +518,7 @@ class Manager:
                          'version': version, 'nexus': info.get('nexus', ''), 'installed': info.get('installed', ''),
                          'ownCategory': info.get('category', ''), 'autoCategory': auto,
                          'modified': newest, 'category': info.get('category') or auto, 'units': units,
-                         'description': description, 'loader': loader, 'helpers': need, 'ownMod': bool(info.get('own')), 'priority': e['priority'] if e else None,
+                         'description': description, 'loader': loader, 'helpers': need, 'ownMod': bool(info.get('own')), 'paused': bool(info.get('paused')), 'priority': e['priority'] if e else None,
                          'enabled': e['enabled'] if e else True, 'listed': e is not None,
                          'note': notes.get(mid, '')})
         mods.sort(key=lambda m: (m['priority'] is None, m['priority'] or 0, m['id']))
@@ -759,7 +759,7 @@ class Manager:
         except OSError:
             pass
 
-    def install(self, filename, archive, replace=False, pick=None, native=False):
+    def install(self, filename, archive, replace=False, pick=None, native=False, update=None):
         self.require_closed()
         filename = Path(filename.replace('\\', '/')).name
         ext = os.path.splitext(filename)[1].lower()
@@ -786,6 +786,18 @@ class Manager:
             if any(p.is_symlink() for p in everything):
                 raise ModError('The archive contains links. Not installed.')
             bad = [p.name for p in everything if p.suffix.lower() in PROGRAMS]
+            if update is not None:
+                if not any(p.is_file() and p.suffix.lower() in ('.mbin', '.exml', '.mxml', '.dds', '.wem', '.bnk', '.pc', '.fnt', '.ttf') for p in everything):
+                    raise ModError('This archive has no recognized game data.')
+                if bad or any(getattr(p, 'is_junction', lambda: False)() for p in everything):
+                    raise ModError('This update needs manual review for program files or links.')
+                roots = self.find_roots(out, update['name'])
+                if len(roots) != 1:
+                    raise ModError('Choose a mod variant manually.')
+                name, src = roots[0]
+                if not squash(name) or squash(name) != squash(update['id']):
+                    raise ModError('The new folder name differs. Review this update manually.')
+                return self.replace_update(src, update)
             known = helpers.known_helper(everything)
             if known and not self.find_roots(out, 'x'):
                 return self.install_core(known[1], filename, known[0])
@@ -1313,6 +1325,45 @@ class Manager:
         self.save_json('layout.json', layout)
         return {'id': nid}
 
+    def replace_update(self, src, update):
+        mid = update['id']
+        target = self.mod_folder(mid)
+        meta = self.load_json('meta.json', {})
+        previous = meta.get(mid, {})
+        if previous.get('paused') or str(previous.get('nexus')) != str(update['mod']):
+            raise ModError('Mod link or update preference changed.')
+        if target.is_symlink() or getattr(target, 'is_junction', lambda: False)():
+            raise ModError('Linked folders require manual updates.')
+        for p in target.rglob('*'):
+            if p.is_symlink() or getattr(p, 'is_junction', lambda: False)() or p.suffix.lower() in PROGRAMS + ('.hidden',):
+                raise ModError('Hidden files, links or plugins require manual review.')
+        # Keep the original folder name so the game settings and groups still refer to it.
+        slot = time.strftime('%Y%m%d-%H%M%S') + '-' + str(time.time_ns())
+        backup = self.data / 'copies' / slot / target.name
+        with tempfile.TemporaryDirectory(dir=self.mods_dir.parent, prefix='.ga-update-') as tmp:
+            staged = Path(tmp) / 'new'
+            old = Path(tmp) / 'old'
+            shutil.copytree(src, staged)
+            try:
+                shutil.copytree(target, backup)
+                self.save_json(slot + '.backup.json', {'id': mid, 'meta': previous})
+            except Exception:
+                shutil.rmtree(backup.parent, ignore_errors=True)
+                raise
+            self.require_closed()
+            target.rename(old)
+            try:
+                staged.rename(target)
+                meta[mid] = dict(previous, version=update['version'], stamp=update['stamp'],
+                                 source=update['filename'], installed=time.strftime('%Y-%m-%d'))
+                self.save_json('meta.json', meta)
+            except Exception:
+                if target.exists():
+                    target.rename(staged)
+                old.rename(target)
+                raise
+        return {'installed': [target.name]}
+
     def copy_mod(self, mid):
         folder = self.mod_folder(mid)
         d = self.data / 'copies' / (time.strftime('%Y%m%d-%H%M%S') + '-' + str(time.time_ns() % 100000))
@@ -1331,6 +1382,11 @@ class Manager:
         if target.exists():
             self.park(target)
         shutil.copytree(src, target)
+        record = self.load_json(Path(slot).name + '.backup.json', {})
+        if record.get('id') == src.name.upper():
+            meta = self.load_json('meta.json', {})
+            meta[record['id']] = dict(record['meta'], paused=True)
+            self.save_json('meta.json', meta)
 
     def hide_file(self, mid, rel, hide):
         self.require_closed()

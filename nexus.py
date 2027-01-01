@@ -17,7 +17,7 @@ import engine
 import paths
 from engine import ModError
 
-APP_NAME, APP_VERSION = 'GA Mod Manager', '1.0'
+APP_NAME, APP_VERSION = 'GA Mod Manager', '1.0.4'
 GAME = 'nomanssky'
 API = os.environ.get('NEXUS_API', 'https://api.nexusmods.com')
 SITE = 'https://www.nexusmods.com/' + GAME
@@ -88,6 +88,7 @@ class Nexus:
             if j['state'] == 'downloading':
                 j.update(state='failed', error='The manager was closed during this download.')
         self.lock = threading.Lock()
+        self.auto = None
         self.links = {}          # job id -> one-time key from the website, kept in memory only
         self.stop = set()
         self.sizes = {}
@@ -393,7 +394,17 @@ class Nexus:
                     failed += 1
             top = self.newer_file(m, cache[n], sum(x['nexus'] == n for x in linked) == 1)
             if top:
+                base = m.get('base') or engine.squash(m['folder'])
+                mains = [f for f in cache[n] if f.get('category_name') == 'MAIN']
+                matching = [f for f in mains if base and base in (
+                    engine.squash(str(f.get('name') or '')),
+                    engine.squash(engine.parse_download(Path(f.get('file_name') or '').stem)['name']))]
+                numeric = all(re.fullmatch(r'[vV]?\d+(?:\.\d+)*', str(v or ''))
+                              for v in (top.get('version'), m['version']))
+                eligible = (matching == [top] and numeric and version_newer(str(top['version']), m['version'])
+                            and sum(x['nexus'] == n for x in linked) == 1 and not m.get('ownMod'))
                 found[m['id']] = {'version': str(top.get('version') or '?'), 'had': '%s|%s' % (m['version'], m.get('stamp', 0)),
+                                  'eligible': bool(eligible), 'stamp': top.get('uploaded_timestamp') or 0,
                                   'mod': n, 'file': top['file_id'], 'name': plain(top.get('name'))}
         self.m.save_json('updates.json', found)
         self.m.save_json('checked.json', {'time': time.time()})
@@ -427,6 +438,8 @@ class Nexus:
 
     def ask(self, mod_id, file_id, key, expires):
         """A link caught from the website: show the small window first, download when the user says so."""
+        if self.auto and self.auto.authorize(mod_id, file_id, key, expires):
+            return {}
         with self.lock:
             old = next((j for j in self.jobs if j['mod'] == mod_id and j['fileId'] == file_id
                         and j['state'] in ('asking', 'downloading')), None)
@@ -480,7 +493,7 @@ class Nexus:
         self.dismiss(job_id)
         return self.start(j['mod'], j['fileId'], key, expires)
 
-    def _download(self, job, key, expires):
+    def _download(self, job, key, expires, destination=None):
         part = None
         try:
             base = '/v1/games/%s/mods/%d' % (GAME, job['mod'])
@@ -502,7 +515,7 @@ class Nexus:
             url = urllib.parse.quote(urls[0]['URI'], safe=":/?&=%+,;-_.~!$'()*@#")
             if not url.startswith('https://') and not (url.startswith('http://127.0.0.1') and 'NEXUS_API' in os.environ):
                 raise ModError('Nexus gave an unsafe download address.')
-            folder = self.m.downloads_dir()
+            folder = destination or self.m.downloads_dir()
             folder.mkdir(parents=True, exist_ok=True)
             part = folder / (name + '.part')
             req = urllib.request.Request(url, headers={'User-Agent': 'GAModManager/' + APP_VERSION})   # no key here
@@ -523,6 +536,13 @@ class Nexus:
                         raise ModError('The file is too large.')
             if length and job['done'] != length:
                 raise ModError('The download was cut off. Try again.')
+            if destination is not None:
+                if not job['done'] or (f.get('size_in_bytes') and job['done'] != int(f['size_in_bytes'])):
+                    raise ModError('Incomplete update download.')
+                if str(f.get('version')) != job['expected'] or f.get('category_name') != 'MAIN':
+                    raise ModError('The Nexus file changed. Check for updates again.')
+                os.replace(part, folder / name)
+                return folder / name
             os.replace(part, folder / name)
             records = self.m.load_json('nexus_files.json', {})
             records[name] = {'name': plain(f.get('name')) or job['name'], 'nexus': str(job['mod']),
@@ -531,8 +551,12 @@ class Nexus:
             self.m.save_json('nexus_files.json', records)
             job.update(state='ready', finished=time.time())
         except ModError as e:
+            if destination is not None:
+                raise
             job.update(state='failed', error=str(e))
         except Exception as e:
+            if destination is not None:
+                raise ModError('Download failed. Try again.') from e
             job.update(state='failed', error='Download failed: %s' % e)
         finally:
             if part and part.exists() and job['state'] != 'ready':
@@ -541,13 +565,14 @@ class Nexus:
                 except OSError:
                     pass
             self.stop.discard(job['id'])
-            self.save_jobs()
+            if destination is None:
+                self.save_jobs()
 
     def options(self):
         saved = self.m.load_json('config.json', {}).get('options', {})
-        quiet = {'popup': False, 'autoinstall': False}     # downloads arrive quietly and wait for you
+        quiet = {'autoMods': False, 'popup': False, 'autoinstall': False}     # downloads arrive quietly and wait for you
         return {k: bool(saved.get(k, quiet.get(k, True))) for k in
-                ('watch', 'popup', 'autoinstall', 'ontop', 'autoupdate', 'selfupdate')}
+                ('autoMods', 'watch', 'popup', 'autoinstall', 'ontop', 'autoupdate', 'selfupdate')}
 
     def set_option(self, name, value):
         if name not in self.options():

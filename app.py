@@ -22,8 +22,9 @@ import game as nmsgame
 import nexus
 import paths
 import update
+import mod_updates
 
-VERSION = '1.0.3'
+VERSION = '1.0.4'
 HERE = paths.HERE
 DATA = paths.DATA
 if '--quit' in sys.argv:                     # used by setup before it replaces files
@@ -124,6 +125,7 @@ def browse_folder(title="Choose the No Man's Sky folder"):
 
 manager = make_manager()
 nx = nexus.Nexus(manager)
+nx.auto = mod_updates.ModUpdates(nx, LOCK)
 
 
 def nexus_api(action, body):
@@ -131,6 +133,7 @@ def nexus_api(action, body):
         return nx.status()
     if action == 'nx-connect':
         nx.connect(body['key'])
+        nx.auto.changed()
         return nx.status()
     if action == 'nx-disconnect':
         nx.disconnect()
@@ -159,7 +162,7 @@ def nexus_api(action, body):
         nx.set_autolaunch(bool(body['on']))
         return nx.status()
     elif action == 'nx-poll':
-        return nx.poll()
+        return dict(nx.poll(), autoMods=nx.auto.status())
     elif action == 'nx-handled':
         nx.handled(body['job'])
     elif action == 'nx-deletefile':
@@ -230,10 +233,7 @@ def nexus_api(action, body):
     elif action == 'nx-testresult':
         return nx.test_result()
     elif action == 'nx-updates':
-        with LOCK:
-            manager.autolink()
-            mods = manager.scan().get('mods', [])
-        return nx.check_updates(mods)
+        return nx.auto.check()
     else:
         raise engine.ModError('Unknown action.')
     return {}
@@ -322,6 +322,7 @@ def api(action, body):
             raise engine.ModError("That folder does not look like No Man's Sky (it needs GAMEDATA and Binaries inside).")
         m.game, m.last = path, None
         remember_game(m, path)
+        nx.auto.changed()
         m.save_json('gamecache.json', {})
         m.save_json('guard.json', {})
         return {}
@@ -340,7 +341,17 @@ def api(action, body):
         m.mark_own(body['mod'], body['own'])
         return {}
     if action == 'options':
-        return nx.set_option(body['name'], body['value']) if body.get('name') else nx.options()
+        if not body.get('name'):
+            return nx.options()
+        options = nx.set_option(body['name'], body['value'])
+        if body['name'] == 'autoMods':
+            nx.auto.changed()
+        return options
+    if action == 'pause-update':
+        m.mod_folder(body['mod'])
+        m.set_meta(body['mod'], {'paused': bool(body['paused'])})
+        nx.auto.changed()
+        return {}
     if action == 'shortcut':
         make_shortcut()
         return {}
@@ -354,7 +365,11 @@ def api(action, body):
         m.save_json('config.json', config)
         return {}
     if action == 'quit':
-        threading.Thread(target=lambda: (time.sleep(0.5), os._exit(0)), daemon=True).start()
+        def finish():
+            time.sleep(0.5)
+            with LOCK:
+                os._exit(0)
+        threading.Thread(target=finish, daemon=True).start()
         return {}
     if not m.valid_game():
         raise engine.ModError('Game folder is not set.')
@@ -439,6 +454,7 @@ def api(action, body):
         m.copy_mod(body['mod'])
     elif action == 'copy-use':
         m.use_copy(body['slot'], body['folder'])
+        nx.auto.restored(body['folder'])
     elif action == 'hide':
         m.hide_file(body['mod'], body['file'], body['hide'])
     elif action == 'layout':
@@ -660,7 +676,8 @@ def watchdog():
     while True:
         time.sleep(30)
         if time.time() - last_seen > 900:
-            os._exit(0)
+            with LOCK:
+                os._exit(0)
 
 
 if __name__ == '__main__':
@@ -682,6 +699,8 @@ if __name__ == '__main__':
     print(url, flush=True)
     BASE_URL = 'http://127.0.0.1:%d' % server.server_address[1]
     manager.save_json('running.json', {'port': server.server_address[1], 'token': TOKEN})
+    nx.auto.wake.set()
+    threading.Thread(target=nx.auto.run, daemon=True).start()
     threading.Thread(target=collector, daemon=True).start()
     try:
         nx.upgrade_handler()

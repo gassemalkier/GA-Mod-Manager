@@ -230,7 +230,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:#fff}bu
 </style>
 </head>
 <body>
-<header><div class="brand"><svg class="logo" viewBox="14 60 372 290" aria-hidden="true"><circle cx="200" cy="200" r="118" fill="#1e1d1b"/><g transform="translate(200 206) rotate(-22)" fill="none"><path d="M -178 0 A 178 40 0 0 0 178 0" stroke="#f2eee5" stroke-width="40"/><path d="M -118 -30 C -150 -22 -178 -12 -178 0 A 178 40 0 0 0 178 0 C 178 -12 150 -22 118 -30" stroke="#1e1d1b" stroke-width="17"/></g></svg><div><b><em>GA</em> Mod Manager</b><small>v1.0.3 · for No Man's Sky</small></div></div>
+<header><div class="brand"><svg class="logo" viewBox="14 60 372 290" aria-hidden="true"><circle cx="200" cy="200" r="118" fill="#1e1d1b"/><g transform="translate(200 206) rotate(-22)" fill="none"><path d="M -178 0 A 178 40 0 0 0 178 0" stroke="#f2eee5" stroke-width="40"/><path d="M -118 -30 C -150 -22 -178 -12 -178 0 A 178 40 0 0 0 178 0 C 178 -12 150 -22 118 -30" stroke="#1e1d1b" stroke-width="17"/></g></svg><div><b><em>GA</em> Mod Manager</b><small>v1.0.4 · for No Man's Sky</small></div></div>
 <button class="primary play side-play" data-act="play" title="Start No Man's Sky">▶<span class="lbl"> Play</span></button>
 <nav id="tabs"></nav><div id="savebar" hidden></div><span class="grow"></span><div id="head"></div>
 <div class="sidetools"><button data-act="rescan" title="Look at the mods folder again">⟳<span class="lbl"> Refresh</span></button><button data-act="help" title="Help">?<span class="lbl"> Help</span></button></div>
@@ -552,10 +552,27 @@ async function installJob(file,id){
 }
 let polling=false,first=true;const seenDone=new Set(),seenReady=new Set();
 const squash=n=>n.toLowerCase().replace(/\bv?\d+(\.\d+)+[a-z]?\b|[ _\-]v\d+\b(?!\.\d)/g,' ').replace(/[^a-z0-9]/g,'');
+let automatic = {message:'', revision:0, results:{}};
+function updateSummary(){
+ if(!OPT.autoMods)return '';
+ const lines=Object.entries(automatic.results).filter(([id])=>mod(id)&&!mod(id).paused).map(([id,result])=>
+  `<p><b>${esc(label(id)||id)}</b> · ${esc(result.message)}</p>`).join('');
+ const detail=NX?.premium?'Matching main files install automatically.':'Choose Mod Manager Download on Nexus to authorize each matching update.';
+ return `<div class="box" style="padding:14px;margin-bottom:14px"><b>Automatic updates</b>
+ <p>${esc(automatic.message||detail)}</p>${lines}</div>`;
+}
 async function nxPoll(){
  if(!D||D.needGame||polling)return;polling=true;
  try{
   const r=await call('nx-poll'),before=JSON.stringify(jobs);jobs=r.jobs;
+  const previous=automatic;
+  automatic=r.autoMods||automatic;
+  if(automatic.revision!==previous.revision){
+   NX=await call('nx-status');
+   if(!changes()&&!$('#dlg').open)await load(true);else tabBar();
+   const latest=Object.entries(automatic.results).filter(([id,item])=>item.message!==previous.results[id]?.message);
+   if(latest.length)toast(latest.map(([id,item])=>label(id)+' · '+item.message).join(' / '));
+  }else if(automatic.message!==previous.message&&['updates','game'].includes(tab))render();
   r.problems.forEach(p=>toast(p,true));
   const changed=before!==JSON.stringify(jobs);
   const got=jobs.filter(j=>j.installed&&!seenDone.has(j.id));got.forEach(j=>seenDone.add(j.id));
@@ -601,6 +618,8 @@ function detail(A){
   ${nm?.mod.summary||m.description?`<div class="card"><h4>About</h4><p>${esc(nm?.mod.summary||m.description.slice(0,300))}</p></div>`:''}
   ${iss.length?`<div class="card"><h4>Warnings and notes</h4>${iss.map(x=>`<p><b>${esc(x.title)}.</b> ${esc(x.detail)}</p>${x.fix?.startsWith('helper:')?'<button class="small" data-act="tab" data-v="links">Helper details</button>':''}`).join('')}</div>`:''}
   <div class="card"><h4>Order</h4><div class="tools" style="margin:0"><button class="small" data-act="top" data-v="${esc(sel)}">To top</button><button class="small" data-act="bottom" data-v="${esc(sel)}">To bottom</button><label>Place <input id="posn" type="number" min="1" max="${order.length}" value="${rank(sel)+1}" style="width:66px;padding:2px 6px"></label></div>${(()=>{const F=fights(analyse()),w=[...(F.beatenBy[sel]||[])],l=[...(F.beats[sel]||[])];return (w.length?`<p style="margin:8px 0 3px"><b>Overwritten by:</b> ${esc(list(w.map(label)))}</p><div class="tools" style="margin:0"><button class="small win" data-act="above" data-v="${esc(sel)}">⇡ Put above them</button><button class="small" data-act="pickwin" data-v="${esc(sel)}">Pick them</button></div>`:'')+(l.length?`<p style="margin:8px 0 3px"><b>Overwrites:</b> ${esc(list(l.map(label)))}</p><div class="tools" style="margin:0"><button class="small" data-act="below" data-v="${esc(sel)}">⇣ Put under them</button><button class="small" data-act="pickbeaten" data-v="${esc(sel)}">Pick them</button></div>`:'')})()}</div>
+  ${m.nexus&&OPT.autoMods?`<div class="card"><h4>Automatic updates</h4>
+  <button class="small" data-act="pauseUpdate" data-v="${esc(sel)}">${m.paused?'Resume automatic updates':'Pause automatic updates'}</button></div>`:''}
   <div class="card"><h4>Actions</h4><div class="tools" style="margin:0"><button class="small" data-act="openmod" data-v="${esc(sel)}">Open folder</button><button class="small" data-act="rename" data-v="${esc(sel)}">Rename</button><button class="small" data-act="copymod" data-v="${esc(sel)}">Make a copy</button>${m.nexus?`<button class="small" data-act="nxopen" data-v="${esc(m.nexus)}">Files on Nexus</button><button class="small" data-act="nexus" data-v="${esc(m.nexus)}">Web page</button>`:`<button class="small" data-act="nxfind" data-v="${esc(sel)}">Find on Nexus</button>`}<button class="small danger" data-act="remove" data-v="${esc(sel)}">Remove</button></div></div>
   <div class="card"><h4>Edit details</h4><div class="fields"><label for="icat">Type</label><select id="icat"><option value="">Automatic (${esc(m.autoCategory)})</option>${allCats().map(c=>`<option ${c===m.ownCategory?'selected':''}>${esc(c)}</option>`).join('')}</select><label for="iver">Version</label><input id="iver" value="${esc(m.version)}" maxlength="30"><label for="inex">Nexus no.</label><input id="inex" value="${esc(m.nexus)}" placeholder="number or page address"></div></div>`,
  clash:`${bad.length?bad.map(p=>`<div class="card"><p>${clashSentence(p)}</p><p>${clashImpact(p)}</p><div class="choose">${chooser(p)}</div></div>`).join(''):'<div class="card">✓ No clashes for this mod.</div>'}${good.length?`<div class="card"><h4>Shares files and works together with</h4><p>${good.map(p=>esc(label(p.a===sel?p.b:p.a))).join('<br>')}</p></div>`:''}`,
@@ -676,20 +695,21 @@ async function loadPics(){if(!NX?.connected)return;const ids=updates().map(i=>mo
  try{Object.assign(pics,await call('nx-pics',{ids}));if(tab==='updates')render()}catch(e){}}
 function viewUpdates(){
  const ids=updates(),when=NX?.checked?new Date(NX.checked*1000).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'never';
- const head=`<div class="uhead"><div><h2>${ids.length?`<span class="ubadge">⬆</span> ${ids.length} mod${ids.length>1?'s have':' has'} a new version`:'<span class="ubadge ok">✓</span> Everything is up to date'}</h2><p>Last checked ${esc(when)}. ${ids.length?'The old version stays until you press Install on the new file in Downloads. The manager then offers to remove the old folder.':'The manager checks again each time it starts.'}</p></div><div class="acts"><button data-act="updates">Check again</button>${ids.length>1&&NX?.premium?'<button class="primary" data-act="updall">Download all updates</button>':''}</div></div>`;
+ const head=updateSummary()+`<div class="uhead"><div><h2>${ids.length?`<span class="ubadge">⬆</span> ${ids.length} mod${ids.length>1?'s have':' has'} a new version`:'<span class="ubadge ok">✓</span> Everything is up to date'}</h2><p>Last checked ${esc(when)}. ${OPT.autoMods?'Automatic updates are on. Variants and plugins may need manual review.':ids.length?'The old version stays until you press Install on the new file in Downloads. The manager then offers to remove the old folder.':'The manager checks again each time it starts.'}</p></div><div class="acts"><button data-act="updates">Check again</button>${ids.length>1&&NX?.premium&&!OPT.autoMods?'<button class="primary" data-act="updall">Download all updates</button>':''}</div></div>`;
  if(!ids.length)return `<div class="narrow">${head}</div>`;
  return `<div class="narrow">${head}<div class="ucards">${ids.map(id=>{const m=mod(id),u=upd(id),pi=pics[m.nexus]||{};
   return `<div class="ucard"><div class="upic">${pi.picture?`<img src="${esc(pi.picture)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span class="noimg"></span>'}</div>
   <div class="ubody"><b class="uname">${esc(label(id))}</b><div class="uver"><span class="vold">${m.version?'v'+esc(m.version):'your version'}</span><span class="varrow">→</span><span class="vnew">v${esc(u.version)}</span></div>
+  ${OPT.autoMods?`<p class="usub">${esc(m.paused?'Paused':automatic.results[id]?.message||(!u.eligible?'Review manually · Check the file variant and version.':NX.premium?'Automatic update enabled':'Authorize with Mod Manager Download on Nexus.'))}</p>`:''}
   <p class="usub">${[pi.author&&'by '+pi.author,u.name&&'File: '+u.name].filter(Boolean).map(esc).join(' · ')}</p>${pi.summary?`<p class="utext">${esc(pi.summary)}</p>`:''}</div>
-  <div class="uacts"><button class="primary" data-act="getupd" data-v="${esc(id)}">${NX?.premium?'⬇ Download update':'Open Nexus page'}</button><button class="small" data-act="nxopen" data-v="${esc(m.nexus)}">Details</button><button class="small" data-act="show" data-v="${esc(id)}">Show in My mods</button></div></div>`}).join('')}</div></div>`}
+  <div class="uacts">${OPT.autoMods&&u.eligible?`<button class="small" data-act="pauseUpdate" data-v="${esc(id)}">${m.paused?'Resume auto-update':'Pause auto-update'}</button>`:''}<button class="primary" data-act="getupd" data-v="${esc(id)}">${NX?.premium?'⬇ Download update':'Open Nexus page'}</button><button class="small" data-act="nxopen" data-v="${esc(m.nexus)}">Details</button><button class="small" data-act="show" data-v="${esc(id)}">Show in My mods</button></div></div>`}).join('')}</div></div>`}
 function viewGame(){
  if(!G)return '<div class="narrow"><div class="box empty">Reading the game…</div></div>';
  const f=(k,v)=>`<div><small>${k}</small><b>${v}</b></div>`,onn=D.mods.filter(m=>m.enabled).length;
  return `<div class="narrow">${D.welcome?'<div class="status"><h2>✓ Found your game</h2><p>Check that this is the right copy, then go to “My mods”. <button class="small primary" data-act="welcomed">Looks right</button></p></div>':''}
  <div class="card"><h4>No Man's Sky ${G.running?'<span class="chip">running now</span>':''}</h4><div class="facts">${f('Game build number',esc(G.version||'not readable'))}${f('Bought from',esc(G.store))}${G.steamBuild?f('Steam build',esc(G.steamBuild)):''}${f('Last game update',day(G.steamUpdated||G.exeDate)||'–')}${G.size?f('Size on disk',gb(G.size)):''}${f('Game data',G.paks+(G.paks===1?' pack · ':' packs · ')+gb(G.pakSize))}</div>
   <p class="path">${esc(G.path)}</p><p class="path">${esc(G.modsFolder)}</p><button class="small" data-act="openmods">Open mods folder</button></div>
- <h3 class="sec">Downloads and updates</h3><div class="box">${[['watch','Notice mod files saved to my Downloads folder','Only Nexus-named .zip, .7z and .rar files for this game.'],['autoinstall','Install downloads automatically','Off: a download waits on the Downloads page until you press Install.'],['autoupdate','Check for mod updates when the manager starts','Needs a connected Nexus account.'],['selfupdate','Tell me when a new GA Mod Manager is out','Asks GitHub when the manager starts. Nothing is downloaded unless you press Update.']].map(([k,t,d])=>`<label class="item" style="cursor:pointer"><input type="checkbox" data-opt="${k}" ${(k==='autoinstall'?OPT[k]===true:OPT[k]!==false)?'checked':''}><div class="txt"><b>${t}</b>${d?`<p>${d}</p>`:''}</div></label>`).join('')}</div>
+ <h3 class="sec">Downloads and updates</h3>${updateSummary()}<div class="box">${[['watch','Notice mod files saved to my Downloads folder','Only Nexus-named .zip, .7z and .rar files for this game.'],['autoinstall','Install downloads automatically','Off: a download waits on the Downloads page until you press Install.'],['autoMods','Automatically update installed mods','Checks every 6 hours while open and waits for the game to close. Premium downloads automatically. Free accounts use Mod Manager Download on Nexus. Restore the previous version in Backups.'],['autoupdate','Check for mod updates when the manager starts','Needs a connected Nexus account.'],['selfupdate','Tell me when a new GA Mod Manager is out','Asks GitHub when the manager starts. Nothing is downloaded unless you press Update.']].map(([k,t,d])=>`<label class="item" style="cursor:pointer"><input type="checkbox" data-opt="${k}" ${(['autoinstall','autoMods'].includes(k)?OPT[k]===true:OPT[k]!==false)?'checked':''}><div class="txt"><b>${t}</b>${d?`<p>${d}</p>`:''}</div></label>`).join('')}</div>
  <h3 class="sec">About</h3><div class="box"><div class="item"><div class="txt"><b>GA Mod Manager v${esc(D.version)}</b><p>A fan-made tool, not made or endorsed by Hello Games or Nexus Mods.</p>${UP?`<p id="upsay"><b>${upText()}</b></p>`:''}</div><div class="acts">${UP?.state==='new'?upButtons():''}<button class="small" data-act="upcheck">Check for new version</button><button class="small" data-act="shortcut" title="A Desktop shortcut that opens without a black window">Desktop shortcut</button></div></div></div>
  <details class="more"><summary>Something wrong, or another copy of the game</summary><h3 class="sec">Something wrong?</h3>${reportBox()}<h3 class="sec">Use another copy of the game</h3>${gamePicker()}</details></div>`}
 /* ---------- what mods need, and which are not linked ---------- */
@@ -814,6 +834,10 @@ const actions={
  ptab:v=>{ptab=v;render()},
  wider:()=>{setPanel(panelW<innerWidth*.5?Math.round(innerWidth*.55):440,true)},
  showupd:()=>{tab='updates';nxModView=null;$('#view').scrollTop=0;render();loadPics()},
+ pauseUpdate:async id=>{
+  await call('pause-update',{mod:id,paused:!mod(id).paused});
+  await load(true);
+ },
  updall:async()=>{const ids=updates();if(!ids.length)return;toast('Downloading '+ids.length+' update'+(ids.length>1?'s':'')+'…');for(const id of ids){const u=upd(id);if(u)await call('nx-download',{id:u.mod,file:u.file})}tab='install';dl=await call('downloads');render();await nxPoll()},
  getupd:async v=>{const u=upd(v);if(!u)return;sel=v;if(NX.premium){await call('nx-download',{id:u.mod,file:u.file});toast('Downloading the new version.');tab='install';dl=await call('downloads');render();await nxPoll()}else{await call('nx-web',{id:u.mod,file:u.file});toast('On the Nexus page, press the download button. The manager will catch it.')}},
  linktest:async()=>{await call('nx-test');testing='wait';render();for(let i=0;i<45&&testing==='wait';i++){await new Promise(r=>setTimeout(r,2000));if((await call('nx-testresult')).ok)testing='ok'}if(testing==='wait')testing='no';NX=await call('nx-status');render()},
@@ -1074,7 +1098,11 @@ document.addEventListener('keydown',e=>{if(!D||D.needGame||$('#dlg').open)return
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&tab==='mods'&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();actions.undo()}
  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();if(!$('#savebar').hidden)$('#savebar [data-act=apply]')?.click()}
  else if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();if(tab!=='mods'){tab='mods';render()}$('#q')?.focus()}});
-document.addEventListener('change',guard(async e=>{const t=e.target;if(t.dataset?.opt){OPT=await call('options',{name:t.dataset.opt,value:t.checked});toast('Saved.');return}
+document.addEventListener('change',guard(async e=>{const t=e.target;if(t.dataset?.opt){OPT=await call('options',{name:t.dataset.opt,value:t.checked});
+ if(t.dataset.opt==='autoMods'){
+  render();
+  toast(OPT.autoMods?'Automatic updates enabled. Check Mod updates for progress.':'Automatic updates off.');
+ }else toast('Saved.');return}
  if(t.id==='cat'){cat=t.value;render()}else if(t.id==='filt'){filt=t.value;render()}else if(t.id==='merge'){showMerge=t.checked;render()}
  else if(t.id==='posn'){move(sel,(parseInt(t.value,10)||1)-1)}
  else if(t.id==='note'){const id=$('#detail').dataset.id,v=t.value;mod(id).note=v;await call('note',{mod:id,note:v});toast('Note saved.')}
@@ -1117,7 +1145,7 @@ document.addEventListener('dragleave',e=>{if(!e.relatedTarget)$('#drop')?.classL
 document.addEventListener('dragend',()=>{dragId=null;dragY=null;dragCur=null;clearMarks();askLines()});
 setInterval(async()=>{if(!D)return;try{const r=await call('ping');if(r.running!==running){running=r.running;if(!running&&!changes())await load();else render()}}catch(e){}},15000);
 window.addEventListener('beforeunload',e=>{if(changes())e.preventDefault()});
-guard(async()=>{await load();if(!D.needGame){NX=await call('nx-status');await loadGame();loadLinks().catch(()=>{});if(D.welcome){tab='game';render()}if(NX.connected)call('nx-social').then(s=>{NX.social=s;render()}).catch(()=>{});render();if(OPT.selfupdate!==false)checkSelf(false).catch(()=>{});if(NX.connected&&OPT.autoupdate!==false&&Date.now()/1000-NX.checked>6*3600)await checkUpdates(false)}})();
+guard(async()=>{await load();if(!D.needGame){NX=await call('nx-status');await loadGame();loadLinks().catch(()=>{});if(D.welcome){tab='game';render()}if(NX.connected)call('nx-social').then(s=>{NX.social=s;render()}).catch(()=>{});render();if(OPT.selfupdate!==false)checkSelf(false).catch(()=>{});if(NX.connected&&!OPT.autoMods&&OPT.autoupdate!==false&&Date.now()/1000-NX.checked>6*3600)await checkUpdates(false)}})();
 </script>
 </body>
 </html>
